@@ -23,7 +23,7 @@ jobs:
     name: git bundle + sha256
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Вся история: bundle без неё бессмыслен.
           fetch-depth: 0

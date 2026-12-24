@@ -44,7 +44,7 @@ jobs:
       MANGAFLOW_DATABASE_URL: sqlite+aiosqlite:///./data/release-ci.db
       MANGAFLOW_TRANSLATOR_ENABLED: "false"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v5
         with:
@@ -137,7 +137,7 @@ jobs:
       # невалидным, и GitHub регистрирует workflow без имени и не запускает job'ы.
       MANGAFLOW_API_BASE_URL: ${{ inputs.api_base_url || vars.MANGAFLOW_API_BASE_URL || 'https://mangaflow-api.onrender.com' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Сообщить зашиваемый адрес бэкенда
         run: echo "::notice title=API base URL::В сборку зашивается ${{ env.API_BASE_URL }}"
