@@ -1,0 +1,30 @@
+# MangaFlow backend runtime dependencies.
+#
+# asyncpg is optional at runtime: it is only imported when MANGAFLOW_DATABASE_URL
+# points at PostgreSQL (see app/db/session.py for the explicit error message).
+
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.0
+sqlalchemy[asyncio]>=2.0
+aiosqlite==0.20.0
+asyncpg==0.30.0
+httpx==0.28.1
+python-multipart==0.0.20
+orjson==3.10.13
+pillow==11.0.0
+tenacity==9.0.0
+
+# --- v2 additions -----------------------------------------------------------
+# Schema migrations (D-09) and the periodic source crawl (D-10).
+alembic==1.20.1
+apscheduler==3.11.4
+
+# --- plugin host (D-01: WASM sandbox) -----------------------------------------
+# Appended by plugin-host-agent; the owner of this file is backend-agent, so these
+# lines are added at the end and never rewrite the block above.
+# wasmtime executes plugin modules; `quickjs` is NOT a Python dependency on purpose:
+# JavaScript runs inside a QuickJS build compiled to WASM (see docs/DECISIONS.md D-01),
+# so no JS engine is ever loaded into the backend process.
+wasmtime>=29.0

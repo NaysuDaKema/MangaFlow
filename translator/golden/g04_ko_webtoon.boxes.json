@@ -1,0 +1,161 @@
+{
+  "page_id": "g04_ko_webtoon",
+  "file": "g04_ko_webtoon.png",
+  "lang": "ko",
+  "category": "ko_webtoon",
+  "background": "webtoon",
+  "width": 720,
+  "height": 1040,
+  "synthetic": true,
+  "generator": "golden/build_golden.py",
+  "blocks": [
+    {
+      "bbox": [
+        70,
+        90,
+        280,
+        130
+      ],
+      "text_bbox": [
+        104,
+        130,
+        212,
+        50
+      ],
+      "polygon": [
+        [
+          86,
+          104
+        ],
+        [
+          334,
+          104
+        ],
+        [
+          334,
+          206
+        ],
+        [
+          86,
+          206
+        ]
+      ],
+      "source_text": "안녕하세요",
+      "ref_ru": "Здравствуйте",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 0
+    },
+    {
+      "bbox": [
+        380,
+        110,
+        280,
+        150
+      ],
+      "text_bbox": [
+        401,
+        167,
+        238,
+        36
+      ],
+      "polygon": [
+        [
+          396,
+          124
+        ],
+        [
+          644,
+          124
+        ],
+        [
+          644,
+          246
+        ],
+        [
+          396,
+          246
+        ]
+      ],
+      "source_text": "오늘 날씨가 좋네요",
+      "ref_ru": "Сегодня хорошая погода",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 1
+    },
+    {
+      "bbox": [
+        80,
+        430,
+        300,
+        140
+      ],
+      "text_bbox": [
+        103,
+        477,
+        254,
+        46
+      ],
+      "polygon": [
+        [
+          96,
+          444
+        ],
+        [
+          364,
+          444
+        ],
+        [
+          364,
+          556
+        ],
+        [
+          96,
+          556
+        ]
+      ],
+      "source_text": "우리 같이 가요",
+      "ref_ru": "Пойдём вместе",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 2
+    },
+    {
+      "bbox": [
+        400,
+        470,
+        260,
+        130
+      ],
+      "text_bbox": [
+        464,
+        510,
+        132,
+        50
+      ],
+      "polygon": [
+        [
+          416,
+          484
+        ],
+        [
+          644,
+          484
+        ],
+        [
+          644,
+          586
+        ],
+        [
+          416,
+          586
+        ]
+      ],
+      "source_text": "좋아요",
+      "ref_ru": "Хорошо",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 3
+    }
+  ]
+}

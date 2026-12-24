@@ -1,0 +1,161 @@
+{
+  "page_id": "g02_ja_vertical",
+  "file": "g02_ja_vertical.png",
+  "lang": "ja",
+  "category": "ja_vertical",
+  "background": "white",
+  "width": 720,
+  "height": 1040,
+  "synthetic": true,
+  "generator": "golden/build_golden.py",
+  "blocks": [
+    {
+      "bbox": [
+        90,
+        70,
+        220,
+        250
+      ],
+      "text_bbox": [
+        100,
+        81,
+        55,
+        227
+      ],
+      "polygon": [
+        [
+          106,
+          84
+        ],
+        [
+          294,
+          84
+        ],
+        [
+          294,
+          306
+        ],
+        [
+          106,
+          306
+        ]
+      ],
+      "source_text": "待ってよ！",
+      "ref_ru": "Подожди же!",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 0
+    },
+    {
+      "bbox": [
+        360,
+        110,
+        280,
+        300
+      ],
+      "text_bbox": [
+        370,
+        125,
+        76,
+        270
+      ],
+      "polygon": [
+        [
+          376,
+          124
+        ],
+        [
+          624,
+          124
+        ],
+        [
+          624,
+          396
+        ],
+        [
+          376,
+          396
+        ]
+      ],
+      "source_text": "君の名前は？",
+      "ref_ru": "Как тебя зовут?",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 1
+    },
+    {
+      "bbox": [
+        120,
+        430,
+        300,
+        320
+      ],
+      "text_bbox": [
+        130,
+        455,
+        76,
+        270
+      ],
+      "polygon": [
+        [
+          136,
+          444
+        ],
+        [
+          404,
+          444
+        ],
+        [
+          404,
+          736
+        ],
+        [
+          136,
+          736
+        ]
+      ],
+      "source_text": "私はアリスだ",
+      "ref_ru": "Я Алиса",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 2
+    },
+    {
+      "bbox": [
+        460,
+        520,
+        210,
+        240
+      ],
+      "text_bbox": [
+        470,
+        548,
+        55,
+        184
+      ],
+      "polygon": [
+        [
+          476,
+          534
+        ],
+        [
+          654,
+          534
+        ],
+        [
+          654,
+          746
+        ],
+        [
+          476,
+          746
+        ]
+      ],
+      "source_text": "よろしく",
+      "ref_ru": "Приятно познакомиться",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 3
+    }
+  ]
+}

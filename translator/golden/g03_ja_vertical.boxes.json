@@ -1,0 +1,161 @@
+{
+  "page_id": "g03_ja_vertical",
+  "file": "g03_ja_vertical.png",
+  "lang": "ja",
+  "category": "ja_vertical",
+  "background": "white",
+  "width": 720,
+  "height": 1040,
+  "synthetic": true,
+  "generator": "golden/build_golden.py",
+  "blocks": [
+    {
+      "bbox": [
+        80,
+        80,
+        280,
+        330
+      ],
+      "text_bbox": [
+        90,
+        88,
+        76,
+        313
+      ],
+      "polygon": [
+        [
+          96,
+          94
+        ],
+        [
+          344,
+          94
+        ],
+        [
+          344,
+          396
+        ],
+        [
+          96,
+          396
+        ]
+      ],
+      "source_text": "この街は静かだ",
+      "ref_ru": "Этот город тихий",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 0
+    },
+    {
+      "bbox": [
+        400,
+        120,
+        250,
+        300
+      ],
+      "text_bbox": [
+        410,
+        135,
+        76,
+        270
+      ],
+      "polygon": [
+        [
+          416,
+          134
+        ],
+        [
+          634,
+          134
+        ],
+        [
+          634,
+          406
+        ],
+        [
+          416,
+          406
+        ]
+      ],
+      "source_text": "夜が来る",
+      "ref_ru": "Наступает ночь",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 1
+    },
+    {
+      "bbox": [
+        110,
+        500,
+        280,
+        300
+      ],
+      "text_bbox": [
+        120,
+        515,
+        76,
+        270
+      ],
+      "polygon": [
+        [
+          126,
+          514
+        ],
+        [
+          374,
+          514
+        ],
+        [
+          374,
+          786
+        ],
+        [
+          126,
+          786
+        ]
+      ],
+      "source_text": "気をつけて",
+      "ref_ru": "Будь осторожен",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 2
+    },
+    {
+      "bbox": [
+        430,
+        560,
+        220,
+        240
+      ],
+      "text_bbox": [
+        440,
+        588,
+        98,
+        184
+      ],
+      "polygon": [
+        [
+          446,
+          574
+        ],
+        [
+          634,
+          574
+        ],
+        [
+          634,
+          786
+        ],
+        [
+          446,
+          786
+        ]
+      ],
+      "source_text": "さようなら",
+      "ref_ru": "До свидания",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 3
+    }
+  ]
+}

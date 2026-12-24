@@ -1,0 +1,124 @@
+{
+  "page_id": "g11_ja_horizontal",
+  "file": "g11_ja_horizontal.png",
+  "lang": "ja",
+  "category": "horizontal",
+  "background": "white",
+  "width": 720,
+  "height": 1040,
+  "synthetic": true,
+  "generator": "golden/build_golden.py",
+  "blocks": [
+    {
+      "bbox": [
+        80,
+        140,
+        560,
+        160
+      ],
+      "text_bbox": [
+        154,
+        195,
+        412,
+        49
+      ],
+      "polygon": [
+        [
+          96,
+          154
+        ],
+        [
+          624,
+          154
+        ],
+        [
+          624,
+          286
+        ],
+        [
+          96,
+          286
+        ]
+      ],
+      "source_text": "こちらへ来てください",
+      "ref_ru": "Пожалуйста, идите сюда",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 0
+    },
+    {
+      "bbox": [
+        90,
+        460,
+        540,
+        170
+      ],
+      "text_bbox": [
+        234,
+        519,
+        252,
+        51
+      ],
+      "polygon": [
+        [
+          106,
+          474
+        ],
+        [
+          614,
+          474
+        ],
+        [
+          614,
+          616
+        ],
+        [
+          106,
+          616
+        ]
+      ],
+      "source_text": "手紙を読んで",
+      "ref_ru": "Прочитай письмо",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 1
+    },
+    {
+      "bbox": [
+        120,
+        760,
+        500,
+        160
+      ],
+      "text_bbox": [
+        264,
+        815,
+        212,
+        50
+      ],
+      "polygon": [
+        [
+          136,
+          774
+        ],
+        [
+          604,
+          774
+        ],
+        [
+          604,
+          906
+        ],
+        [
+          136,
+          906
+        ]
+      ],
+      "source_text": "ありがとう",
+      "ref_ru": "Спасибо",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 2
+    }
+  ]
+}

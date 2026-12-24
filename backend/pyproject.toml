@@ -1,0 +1,51 @@
+# Tooling configuration only: the backend is not packaged or published.
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["app", "tests"]
+extend-exclude = [
+    "app/sources/plugins/example_source.py.example",
+    # pytest создаёт временные каталоги внутри проекта и кладёт туда намеренно
+    # сломанный плагин (фикстура test_discovery_skips_broken_plugin). Без этого
+    # исключения `ruff check .` падает с SyntaxError на чужом тестовом мусоре —
+    # причём результат зависит от того, запускались ли тесты до линтера.
+    "pytest-of-*",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific
+]
+ignore = [
+    "E501",   # line length is enforced by the formatter, comments may run long
+    "B008",   # FastAPI dependencies are function calls in defaults (by design)
+    "RUF012", # ClassVar annotations on adapter class attributes are intentional
+    "SIM108", # explicit if/else is clearer than a dense ternary in the routes
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "E402"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q"
+filterwarnings = ["error::DeprecationWarning:app.*"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/sources/plugins/*"]

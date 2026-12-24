@@ -1,0 +1,18 @@
+# MangaFlow translation worker -- LITE tier (runs on a laptop, no ML models).
+#
+#   pip install -r requirements.txt
+#   python run.py                      # http://127.0.0.1:8100
+#
+# The pipeline degrades gracefully: without ultralytics the numpy lite detector
+# is used, without manga-ocr/paddleocr the OCR stage falls back to Tesseract and
+# finally to a stub that never raises.  Install requirements-full.txt for the
+# real models.
+
+fastapi>=0.115,<1.0
+uvicorn>=0.30,<1.0
+pillow>=10.4
+numpy>=1.26
+httpx>=0.27
+pydantic-settings>=2.4
+python-multipart>=0.0.9
+tenacity>=8.5

@@ -1,0 +1,558 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "MangaFlow",
+
+  "actionRetry": "Retry",
+  "actionCancel": "Cancel",
+  "actionClose": "Close",
+  "actionSave": "Save",
+  "actionDelete": "Delete",
+  "actionOk": "OK",
+  "actionClear": "Clear",
+  "actionApply": "Apply",
+  "actionReset": "Reset",
+  "actionSearch": "Search",
+  "actionRefresh": "Refresh",
+  "actionShare": "Share",
+  "actionOpen": "Open",
+  "actionCopy": "Copy",
+  "actionMore": "More",
+
+  "labelLoading": "Loading…",
+  "labelError": "Something went wrong",
+  "labelEmpty": "Nothing here yet",
+  "labelOffline": "Offline",
+  "labelUnknown": "Unknown",
+  "labelYes": "Yes",
+  "labelNo": "No",
+  "labelAll": "All",
+  "labelNone": "None",
+  "labelVersion": "Version {version}",
+  "@labelVersion": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+  "labelLicense": "License",
+
+  "navHome": "Home",
+  "navCatalog": "Catalog",
+  "navLibrary": "Library",
+  "navSources": "Sources",
+  "navSettings": "Settings",
+
+  "homeContinueReading": "Continue reading",
+  "homeLatest": "New releases",
+  "homePopular": "Popular",
+  "homeGenres": "Genres",
+  "homeSeeAll": "See all",
+  "homeWelcomeTitle": "Welcome to MangaFlow",
+  "homeWelcomeSubtitle": "Connect a source in the Sources section to fill the catalog.",
+  "homeNoHistory": "You have not read anything yet",
+  "homeEmpty": "Nothing to show yet",
+
+  "catalogTitle": "Catalog",
+  "catalogSearchHint": "Search titles…",
+  "catalogFilters": "Filters",
+  "catalogSort": "Sort",
+  "catalogSortPopular": "Popular",
+  "catalogSortLatest": "Latest",
+  "catalogSortRating": "Rating",
+  "catalogSortTitle": "Title",
+  "catalogSortChapters": "Chapter count",
+  "catalogType": "Type",
+  "catalogTypeManga": "Manga",
+  "catalogTypeManhwa": "Manhwa",
+  "catalogTypeManhua": "Manhua",
+  "catalogStatus": "Status",
+  "catalogStatusOngoing": "Ongoing",
+  "catalogStatusCompleted": "Completed",
+  "catalogStatusHiatus": "On hiatus",
+  "catalogStatusDropped": "Dropped",
+  "catalogStatusUnknown": "Unknown",
+  "catalogYearFrom": "Year from",
+  "catalogYearTo": "Year to",
+  "catalogOriginalLanguage": "Original language",
+  "catalogGenres": "Genres",
+  "catalogTags": "Tags",
+  "catalogResetFilters": "Reset filters",
+  "catalogResultsCount": "Found: {count}",
+  "@catalogResultsCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "catalogEmptyTitle": "Nothing found",
+  "catalogEmptySubtitle": "Try changing the query or resetting the filters.",
+  "catalogSource": "Source",
+  "catalogAnySource": "Any source",
+  "catalogLoadMore": "Load more",
+
+  "titleChapters": "Chapters",
+  "titleRead": "Read",
+  "titleContinue": "Continue",
+  "titleAddToFavorites": "Add to favourites",
+  "titleRemoveFromFavorites": "Remove from favourites",
+  "titleDescription": "Description",
+  "titleShowMore": "Show more",
+  "titleShowLess": "Show less",
+  "titleInfo": "Information",
+  "titleAuthors": "Authors",
+  "titleArtists": "Artists",
+  "titleYear": "Year",
+  "titleStatus": "Status",
+  "titleType": "Type",
+  "titleRating": "Rating",
+  "titleTranslationStatus": "Translation",
+  "titleTranslationNone": "Not translated",
+  "titleTranslationPartial": "Partially translated",
+  "titleTranslationFull": "Translated",
+  "titleDownloadChapter": "Download chapter",
+  "titleDownloadedChapter": "Chapter downloaded",
+  "titleDeleteDownload": "Delete download",
+  "titleDownloading": "Downloading…",
+  "titleDownloadFailed": "Download failed",
+  "titleDownloadDone": "Chapter downloaded",
+  "titleNoChapters": "No chapters available",
+  "titleRelated": "Similar titles",
+  "titleChaptersCount": "{count} chapters",
+  "@titleChaptersCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "libraryTitle": "Library",
+  "libraryFavorites": "Favourites",
+  "libraryHistory": "History",
+  "libraryBookmarks": "Bookmarks",
+  "libraryDownloads": "Downloaded",
+  "libraryEmptyFavorites": "No favourites yet",
+  "libraryEmptyHistory": "Reading history is empty",
+  "libraryEmptyBookmarks": "No bookmarks yet",
+  "libraryEmptyDownloads": "No downloaded chapters",
+  "libraryClearHistory": "Clear history",
+  "libraryClearHistoryConfirm": "Delete the entire reading history? This cannot be undone.",
+  "libraryRemoveFromHistory": "Remove from history",
+  "libraryDeleteDownloadConfirm": "Delete the downloaded chapter from the device?",
+  "libraryDownloadedSize": "Size: {size}",
+  "@libraryDownloadedSize": {
+    "placeholders": { "size": { "type": "String" } }
+  },
+  "libraryOfflineNotice": "Showing local data. The server is unreachable.",
+
+  "readerTranslate": "Translate",
+  "readerShowOriginal": "Original",
+  "readerShowTranslation": "Translation",
+  "readerTranslating": "Translating…",
+  "readerTranslateFailed": "Could not translate this page",
+  "readerPage": "Page {current} of {total}",
+  "@readerPage": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "readerOf": "of",
+  "readerPrevChapter": "Previous chapter",
+  "readerNextChapter": "Next chapter",
+  "readerEndOfChapter": "End of chapter",
+  "readerSettings": "Reader settings",
+  "readerMode": "Reading mode",
+  "readerModeAuto": "Automatic",
+  "readerModePaged": "Page by page",
+  "readerModeWebtoon": "Continuous (webtoon)",
+  "readerFitWidth": "Fit width",
+  "readerFitHeight": "Fit height",
+  "readerFitScreen": "Fit screen",
+  "readerJumpToPage": "Go to page",
+  "readerRetryPage": "Retry page",
+  "readerNoPages": "This chapter has no pages",
+  "readerChapter": "Chapter",
+  "readerProgress": "{percent} read",
+  "@readerProgress": {
+    "placeholders": { "percent": { "type": "String" } }
+  },
+
+  "sourcesTitle": "Sources",
+  "sourcesWarningTitle": "You add the sources yourself",
+  "sourcesWarningBody": "MangaFlow ships no catalog and no content. All titles, chapters and pages come exclusively from the sources you connect yourself. You are responsible for the sources you add, for complying with their terms of use and for respecting copyright. The app is intended for self-hosted personal use only.",
+  "sourcesShowWarning": "Show the notice",
+  "sourcesEnabled": "Enabled",
+  "sourcesDisabled": "Disabled",
+  "sourcesCheck": "Check",
+  "sourcesChecking": "Checking…",
+  "sourcesHealthy": "Available",
+  "sourcesUnhealthy": "Unavailable",
+  "sourcesRequiresConfig": "Needs configuration",
+  "sourcesConfigure": "Configure",
+  "sourcesReload": "Reload plugins",
+  "sourcesReloaded": "Plugins reloaded: {count}",
+  "@sourcesReloaded": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "sourcesEmpty": "No sources connected",
+  "sourcesLegalNote": "Legal note",
+  "sourcesAddTitle": "How to add a source",
+  "sourcesAddBody": "Place a plugin module into backend/app/sources/plugins/ and call POST /sources/reload. Each plugin is a separate module; the project ships none of them.",
+  "sourcesDismiss": "Understood",
+  "sourcesEnableAll": "Enable all",
+
+  "settingsTitle": "Settings",
+  "settingsServer": "Server",
+  "settingsServerUrl": "Backend address",
+  "settingsTestConnection": "Test connection",
+  "settingsConnectionOk": "Connection established",
+  "settingsConnectionFailed": "Connection failed",
+  "settingsServerStatusUnchecked": "Server not checked yet",
+  "settingsServerStatusWarming": "The server is waking up…",
+  "settingsServerStatusReady": "Server available",
+  "settingsServerStatusUnavailable": "Server unavailable",
+  "settingsTranslatorReachable": "Translation worker available",
+  "settingsTranslatorUnreachable": "Translation worker unavailable",
+  "settingsReader": "Reader",
+  "settingsTranslation": "Translation",
+  "settingsTargetLanguage": "Target language",
+  "settingsAutoTranslate": "Automatic translation",
+  "settingsAutoTranslateHint": "Translate pages on the fly while reading",
+  "settingsImageQuality": "Image quality",
+  "settingsQualityLow": "Low",
+  "settingsQualityMedium": "Medium",
+  "settingsQualityHigh": "High",
+  "settingsQualityOriginal": "Original",
+  "settingsPreloadCount": "Pages to preload",
+  "settingsAppearance": "Appearance",
+  "settingsTheme": "Theme",
+  "settingsThemeDark": "Dark",
+  "settingsThemeLight": "Light",
+  "settingsThemeSystem": "System",
+  "settingsLanguage": "Interface language",
+  "settingsLanguageRu": "Russian",
+  "settingsLanguageEn": "English",
+  "settingsLanguageSystem": "System",
+  "settingsCache": "Cache",
+  "settingsCacheTranslation": "Translation cache",
+  "settingsClearCache": "Clear cache",
+  "settingsClearCacheConfirm": "Delete cached translated pages and downloaded images?",
+  "settingsCacheCleared": "Cache cleared",
+  "settingsAbout": "About",
+  "settingsAboutBody": "A self-hosted reader for manga, manhwa and manhua with automatic translation.",
+  "settingsDisclaimer": "MangaFlow ships no catalog and no content and is not affiliated with any manga portal, publisher or translation group. Sources are added by the user, and responsibility for them lies with the user. Self-hosted personal use only.",
+  "settingsProfile": "Profile",
+  "settingsNickname": "Display name",
+  "settingsSaveProfile": "Save profile",
+
+  "errorNetwork": "No connection to the server",
+  "errorTimeout": "The server took too long to respond",
+  "errorNotFound": "Not found",
+  "errorServer": "Server error",
+  "errorRateLimited": "Too many requests, please slow down",
+  "errorBadResponse": "Unexpected server response",
+  "errorUnknown": "Unknown error",
+
+  "serverWarmingTitle": "The server is waking up",
+  "serverWarmingBody": "This can take up to 30 seconds. The free instance goes to sleep after 15 minutes of inactivity.",
+  "serverWarmingRetryNow": "Retry now",
+  "serverWarmingElapsed": "{seconds}s",
+  "@serverWarmingElapsed": {
+    "placeholders": { "seconds": { "type": "int" } }
+  },
+  "errorNoBackend": "Set the backend address in Settings",
+  "errorSourceDisabled": "The source is disabled or needs configuration",
+
+  "navUpdates": "Updates",
+
+  "updatesTitle": "Updates",
+  "updatesCheckNow": "Check now",
+  "updatesOnlySubscriptions": "Subscriptions only",
+  "updatesNewBadge": "New",
+  "updatesMarkSeen": "Mark as seen",
+  "updatesEmpty": "No updates yet",
+  "updatesEmptySubtitle": "Press Check now to walk the sources, or subscribe to a title.",
+  "updatesEmptySubscriptions": "No new chapters for your subscriptions.",
+  "updatesJobRunning": "Checking sources: {done} of {total}",
+  "@updatesJobRunning": {
+    "placeholders": { "done": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "updatesCheckDone": "Check finished: {count} new",
+  "@updatesCheckDone": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "subscriptionsTitle": "Subscriptions",
+  "subscriptionsEmpty": "No subscriptions",
+  "subscriptionsEmptySubtitle": "Subscribe to a title and its new chapters will show up in Updates.",
+  "subscriptionsNotifyAll": "Everything",
+  "subscriptionsNotifyNewChapters": "New chapters",
+  "subscriptionsNotifyMuted": "Muted",
+  "subscriptionsFilterTitle": "Chapter filter",
+  "subscriptionsMinNumber": "Lowest chapter number",
+  "subscriptionsMinNumberAny": "Any number",
+  "subscriptionsMinNumberFrom": "From {number}",
+  "@subscriptionsMinNumberFrom": {
+    "placeholders": { "number": { "type": "String" } }
+  },
+  "subscriptionsMinNumberHint": "e.g. 50",
+  "subscriptionsMinNumberInvalid": "Enter a number, e.g. 50 or 12.5",
+  "subscriptionsLanguageAny": "Any language",
+  "subscriptionsSkipFillers": "Skip fillers",
+  "subscriptionsUnread": "{count} unread",
+  "@subscriptionsUnread": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "subscriptionsSince": "Since {date}",
+  "@subscriptionsSince": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "subscriptionsOpenTitle": "Open title",
+  "subscriptionsUnsubscribe": "Unsubscribe",
+  "subscriptionsUnsubscribeConfirm": "Unsubscribe from {name}?",
+  "@subscriptionsUnsubscribeConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "subscriptionsRemoved": "Unsubscribed",
+
+  "syncTitle": "Sync",
+  "syncStatus": "Status",
+  "syncRevision": "Revision {revision}",
+  "@syncRevision": {
+    "placeholders": { "revision": { "type": "int" } }
+  },
+  "syncEtagLabel": "ETag: {etag}",
+  "@syncEtagLabel": {
+    "placeholders": { "etag": { "type": "String" } }
+  },
+  "syncEtagMissing": "not reported by the server",
+  "syncDeviceId": "Device: {id}",
+  "@syncDeviceId": {
+    "placeholders": { "id": { "type": "String" } }
+  },
+  "syncLastUpdate": "Last change: {date}",
+  "@syncLastUpdate": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "syncStateUnavailable": "The server did not return a sync state. Check that sync is enabled on the backend.",
+  "syncDevices": "Devices",
+  "syncDevicesEmpty": "No other devices have synced yet.",
+  "syncCurrentDevice": "this device",
+  "syncPull": "Pull changes",
+  "syncPush": "Push changes",
+  "syncNotModified": "Already up to date (304 Not Modified)",
+  "syncPullDone": "Received records: {count}",
+  "@syncPullDone": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncPushDone": "Sent records: {count}",
+  "@syncPushDone": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncRevisionMoved": "Another device changed the state (412). Pull again and retry.",
+  "syncNothingToPush": "Pull changes first: there is nothing to push yet.",
+  "syncConflicts": "Conflicts",
+  "syncConflictHint": "Two devices wrote the same record inside the skew window, so nothing was merged automatically. Choose a version by hand.",
+  "syncConflictNone": "No conflicts",
+  "syncConflictNoneSubtitle": "Every record has a single unambiguous version.",
+  "syncChooseVersion": "Choose",
+  "syncKeepBoth": "Keep both",
+  "syncKeepBothAll": "Keep both for all",
+  "syncConflictResolved": "Conflict resolved",
+  "syncResolvePartial": "Resolved: {ok}, failed: {failed}. Last error: {error}",
+  "@syncResolvePartial": {
+    "placeholders": {
+      "ok": { "type": "int" },
+      "failed": { "type": "int" },
+      "error": { "type": "String" }
+    }
+  },
+  "syncTransport": "Transport",
+  "syncTransportHttp": "Self-hosted HTTP",
+  "syncTransportHttpHint": "Reference transport: ETag plus an operation log, no third parties.",
+  "syncTransportFolder": "Folder (Syncthing / WebDAV)",
+  "syncTransportFolderHint": "The same JSON envelope as the mangaflow-sync.json file.",
+  "syncTransportGit": "Git repository",
+  "syncTransportGitHint": "A versioned history in the mangaflow-sync branch: auditable and revertible.",
+  "syncTransportOpds": "OPDS",
+  "syncTransportOpdsHint": "Catalogue import/export only. OPDS does not describe progress or conflicts.",
+  "syncSecretsTitle": "Passwords, cookies and tokens are never synchronised",
+  "syncSecretsBody": "The envelope can only carry progress, bookmarks, read state, the library, favourites, per-title reader settings, the source list, subscriptions and the glossary. There is no field for a secret: the backend has a separate secrets store that is never serialised, and any payload key containing token, secret, password or cookie is rejected with 422.",
+  "syncEnvelope": "Envelope",
+  "syncEnvelopeHint": "The JSON container every transport exchanges. Export asks the backend to materialise it; import accepts the file contents.",
+  "syncEnvelopeRecords": "Records in the envelope: {count}",
+  "@syncEnvelopeRecords": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncEnvelopeChecksum": "Checksum: {checksum}",
+  "@syncEnvelopeChecksum": {
+    "placeholders": { "checksum": { "type": "String" } }
+  },
+  "syncExport": "Export",
+  "syncImport": "Import",
+  "syncExportDone": "Exported records: {count}",
+  "@syncExportDone": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncImportDone": "Imported records: {count}",
+  "@syncImportDone": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncImportLabel": "Envelope JSON",
+  "syncImportHint": "Paste the contents of mangaflow-sync.json here",
+  "syncImportEmpty": "Paste the envelope JSON first",
+  "syncCopyEnvelope": "Copy envelope",
+  "syncCopied": "Envelope copied to the clipboard",
+
+  "pluginsTitle": "Plugins",
+  "pluginsEmpty": "No plugins installed",
+  "pluginsEmptySubtitle": "A plugin is a manifest.json plus a .wasm (or .js) module. Plugins run only on the backend, inside its sandbox.",
+  "pluginsInstall": "Install from file",
+  "pluginsInstallHint": "Enter absolute paths. On Android the files must be readable by the app (its private directory). The backend re-checks the manifest and the integrity hash.",
+  "pluginsManifestPath": "Path to manifest.json",
+  "pluginsModulePath": "Path to module.wasm / index.js",
+  "pluginsValidate": "Validate manifest",
+  "pluginsReload": "Reload registry",
+  "pluginsReloaded": "Plugins reloaded: {count}",
+  "@pluginsReloaded": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "pluginsVersionLine": "Version {version} · {author}",
+  "@pluginsVersionLine": {
+    "placeholders": { "version": { "type": "String" }, "author": { "type": "String" } }
+  },
+  "pluginsApiVersion": "API {version}",
+  "@pluginsApiVersion": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+  "pluginsBuiltIn": "built in",
+  "pluginsHealthOk": "Working",
+  "pluginsHealthDisabled": "Disabled",
+  "pluginsDegraded": "Degraded",
+  "pluginsIncompatible": "Incompatible API {version}",
+  "@pluginsIncompatible": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+  "pluginsUnsigned": "No integrity hash",
+  "pluginsAllowedDomains": "Allowed domains: {domains}",
+  "@pluginsAllowedDomains": {
+    "placeholders": { "domains": { "type": "String" } }
+  },
+  "pluginsLastError": "Last error: {error}",
+  "@pluginsLastError": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "pluginsAudit": "Audit log",
+  "pluginsAuditEmpty": "No recorded calls yet",
+  "pluginsConfig": "Configure",
+  "pluginsConfigEmpty": "This plugin declares no configuration.",
+  "pluginsConfigHint": "Values are validated by the host against the plugin configSchema.",
+  "pluginsConfigRequired": "Field required: {field}",
+  "@pluginsConfigRequired": {
+    "placeholders": { "field": { "type": "String" } }
+  },
+  "pluginsConfigSaved": "Configuration saved",
+  "pluginsCheck": "Check",
+  "pluginsHealthy": "Healthy",
+  "pluginsUnhealthy": "Unhealthy",
+  "pluginsUpdate": "Update",
+  "pluginsUpdated": "Updated: {name}",
+  "@pluginsUpdated": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "pluginsInstalled": "Installed: {name}",
+  "@pluginsInstalled": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "pluginsDeleted": "Plugin removed",
+  "pluginsDeleteConfirm": "Remove {name}? Its configuration and cache will be dropped.",
+  "@pluginsDeleteConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "pluginsFileMissing": "File not found or unreadable: {path}",
+  "@pluginsFileMissing": {
+    "placeholders": { "path": { "type": "String" } }
+  },
+  "pluginsErrorIntegrity": "The module hash does not match integrityHash: the plugin was not installed.",
+  "pluginsErrorApiVersion": "The plugin targets an unsupported apiVersion.",
+  "pluginsErrorSandbox": "The plugin sandbox is unavailable on this host (runtime js is not shipped).",
+  "pluginsLinkFailed": "Could not open the link",
+  "pluginsLegalTitle": "You are responsible for the plugins you install",
+  "pluginsLegalBody": "MangaFlow ships no content and no sources. A plugin is third-party code that runs on your own backend and fetches data from sites you configure. Installing it is your decision, and compliance with the law and with those sites' terms is your responsibility. Only install plugins you trust, and review allowed domains, permissions and the audit log before enabling one.",
+  "pluginsLegalMore": "I understand",
+  "pluginsLegalAccept": "I understand",
+
+  "readerSettingsTitle": "Title settings",
+  "readerSettingsGlobal": "global",
+  "readerSettingsOverride": "custom",
+  "readerSettingsOverrides": "Overridden fields: {count}",
+  "@readerSettingsOverrides": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "readerSettingsMode": "Mode",
+  "readerSettingsFit": "Fit",
+  "readerSettingsBrightness": "Brightness",
+  "readerSettingsRtl": "Right to left",
+  "readerSettingsRtlOn": "Right to left",
+  "readerSettingsRtlOff": "Left to right",
+  "readerSettingsRtlHint": "Manga reads right to left; manhwa and manhua read left to right.",
+  "readerSettingsPreload": "Preload pages",
+  "readerSettingsReset": "Reset to global",
+  "readerMode": "Reader mode",
+  "readerModeAuto": "Auto",
+  "readerModePaged": "Paged",
+  "readerModeWebtoon": "Webtoon",
+  "readerFitContain": "Fit page",
+  "readerFitCover": "Fill",
+  "readerFitWidth": "Fit width",
+  "readerFitHeight": "Fit height",
+  "readerFitOriginal": "Original size",
+
+  "cbzTitle": "CBZ archives",
+  "cbzExportSection": "Export downloaded chapters",
+  "cbzExportHint": "Each chapter becomes a CBZ with an embedded ComicInfo.xml (series, number, author, language, Manga: YesAndRightToLeft for manga).",
+  "cbzNoDownloads": "Nothing downloaded",
+  "cbzNoDownloadsHint": "Download a chapter from its title page first.",
+  "cbzChapterLine": "Chapter {number} · {pages} pages",
+  "@cbzChapterLine": {
+    "placeholders": { "number": { "type": "String" }, "pages": { "type": "int" } }
+  },
+  "cbzExportButton": "Export",
+  "cbzExportSuccess": "Saved: {path} ({pages} pages)",
+  "@cbzExportSuccess": {
+    "placeholders": { "path": { "type": "String" }, "pages": { "type": "int" } }
+  },
+  "cbzImportSection": "Import a CBZ",
+  "cbzImportHint": "Images are unpacked into the offline chapter layout under the localfolder source and appear in the library.",
+  "cbzImportPathLabel": "Path to a .cbz file",
+  "cbzImportButton": "Import",
+  "cbzImportPathEmpty": "Enter the path to a .cbz file",
+  "cbzImportMissing": "File not found: {path}",
+  "@cbzImportMissing": {
+    "placeholders": { "path": { "type": "String" } }
+  },
+  "cbzImportSuccess": "Imported «{name}»: {pages} pages",
+  "@cbzImportSuccess": {
+    "placeholders": { "name": { "type": "String" }, "pages": { "type": "int" } }
+  },
+  "cbzImportEmpty": "No .cbz files found",
+  "cbzImportEmptyHint": "Put the archive into the app export folder or paste an absolute path above.",
+  "cbzScanFolders": "Scan folders",
+  "cbzFoundFiles": "Found archives",
+  "cbzOpenFolder": "Open the export folder",
+  "cbzOpenFolderFailed": "Could not open the folder",
+  "cbzPaste": "Paste from clipboard",
+
+  "notificationsTitle": "Notifications",
+  "notificationsEnable": "Poll new chapters in the background",
+  "notificationsInterval": "Every {minutes} min",
+  "@notificationsInterval": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "notificationsDesktopHint": "Android polls locally through WorkManager and posts a local notification; there is no Firebase. On Desktop the unread count is shown as a badge in the navigation instead.",
+  "notificationsPermissionDenied": "Android 13+ requires the notification permission. Grant it in system settings to receive chapter alerts.",
+  "notificationsTest": "Send a test notification",
+  "notificationsRequestPermission": "Request permission",
+
+  "settingsSync": "Sync",
+  "settingsSyncHint": "Devices, conflicts and the sync envelope",
+  "settingsSubscriptions": "Subscriptions",
+  "settingsSubscriptionsHint": "Notify mode and chapter filter per title",
+  "settingsPlugins": "Plugins",
+  "settingsPluginsHint": "Registry, sandbox status and audit log",
+  "settingsCbz": "CBZ archives",
+  "settingsCbzHint": "Offline export and import",
+  "libraryCbzAction": "CBZ archives"
+}

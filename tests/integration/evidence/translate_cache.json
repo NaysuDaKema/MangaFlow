@@ -1,0 +1,15 @@
+{
+  "first_call_wall_ms": 237.63,
+  "first_call_reported_elapsed_ms": 133,
+  "second_call_wall_ms": 31.58,
+  "second_call_reported_elapsed_ms": 10,
+  "cached": true,
+  "cache_stats": {
+    "entries": 1,
+    "bytes": 13416,
+    "hits": 1,
+    "misses": 1,
+    "hit_rate": 0.5
+  },
+  "page_hash": "fe421ff01115663969d93f9e70c47af99b0e6d4f7d931fc2e93b5ceb3be1d741"
+}

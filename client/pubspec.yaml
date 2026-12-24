@@ -1,0 +1,57 @@
+name: mangaflow
+description: MangaFlow — self-hosted manga / manhwa reader and translator client.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.19.0
+  flutter_riverpod: ^2.5.1
+  go_router: ^14.2.0
+  dio: ^5.5.0
+  shared_preferences: ^2.2.3
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  path_provider: ^2.1.3
+  cached_network_image: ^3.3.1
+  flutter_cache_manager: ^3.3.1
+  url_launcher: ^6.2.6
+  window_manager: ^0.3.9
+  collection: ^1.18.0
+  # v2 additions (justified in the task report):
+  #   archive   — CBZ is a ZIP container; pure Dart, no platform code, safe on
+  #               Android + all three desktop targets (D-13).
+  #   image     — real pixel decode/resize inside `Isolate.run`, because
+  #               `dart:ui` codecs are not callable from a spawned isolate.
+  #               Pure Dart, no native build step.
+  #   flutter_local_notifications — Android notification channel + tap-to-open
+  #               (D-12). No Firebase anywhere in the project.
+  #   workmanager — periodic `/updates` poll on Android (D-12).
+  archive: ^3.6.1
+  image: ^4.2.0
+  flutter_local_notifications: ^17.2.4
+  workmanager: ^0.5.2
+  #   crypto    — `sha256:` checksum of the sync envelope (CONTRACTS §2.6).
+  #               dart-lang, pure Dart, already in the toolchain pub cache.
+  crypto: ^3.0.3
+  # NOTE: flutter_secure_storage is deliberately NOT a dependency. It is unused
+  # (local profiles carry no secrets — the backend token lives in
+  # SharedPreferences alongside the rest of the settings), and its Windows
+  # implementation requires the optional Visual Studio ATL component, which
+  # would break `flutter build windows` on a stock Build Tools install.
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true

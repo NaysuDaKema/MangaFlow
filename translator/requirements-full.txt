@@ -1,0 +1,44 @@
+# MangaFlow translation worker -- FULL tier (real OCR + real bubble detector).
+#
+#   pip install -r requirements-full.txt
+#
+# Expect several GB of downloads (torch is the bulk).  CPU-only works; install
+# the matching CUDA wheel from https://pytorch.org for GPU inference and set
+# MANGAFLOW_DEVICE=cuda.
+#
+# Tesseract is optional but recommended as the universal OCR fallback; it is a
+# system binary, not a pip package (Windows: https://github.com/UB-Mannheim/tesseract/wiki,
+# Debian/Ubuntu: apt-get install tesseract-ocr tesseract-ocr-jpn tesseract-ocr-chi-sim).
+
+-r requirements.txt
+
+# --- bubble detection (YOLOv8) -------------------------------------------
+torch>=2.4
+torchvision>=0.19
+ultralytics>=8.3
+opencv-python-headless>=4.10
+
+# --- OCR ------------------------------------------------------------------
+manga-ocr>=0.1.11          # Japanese (manga lettering)
+paddleocr>=2.7             # Chinese / Korean / Japanese
+paddlepaddle>=2.6          # CPU build of the Paddle inference engine
+
+# --- optional OCR fallback -------------------------------------------------
+pytesseract>=0.3.13
+
+# --- inpainting (D-06) -----------------------------------------------------
+# LaMa ONNX runtime: opencv (default mode) needs no extra package, but the
+# `lama` mode needs onnxruntime *and* a GPU provider *and* the weights
+# (MANGAFLOW_LAMA_WEIGHTS, see models/README.md).
+onnxruntime>=1.18
+
+# --- golden metrics (optional) ---------------------------------------------
+# COMET is the only metric that needs a neural stack; without it the golden CLI
+# reports `comet: skipped` with the reason instead of failing.
+unbabel-comet>=2.2
+
+# --- explicit opt-in diffusion inpainting ----------------------------------
+# Only used with MANGAFLOW_INPAINT_MODE=diffusion (D-06: never automatic).
+diffusers>=0.31
+transformers>=4.44
+accelerate>=1.0

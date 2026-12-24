@@ -1,0 +1,87 @@
+{
+  "page_id": "g10_sfx_on_art",
+  "file": "g10_sfx_on_art.png",
+  "lang": "ja",
+  "category": "sfx",
+  "background": "artwork",
+  "width": 720,
+  "height": 1040,
+  "synthetic": true,
+  "generator": "golden/build_golden.py",
+  "blocks": [
+    {
+      "bbox": [
+        150,
+        220,
+        420,
+        210
+      ],
+      "text_bbox": [
+        248,
+        290,
+        224,
+        69
+      ],
+      "polygon": [
+        [
+          166,
+          234
+        ],
+        [
+          554,
+          234
+        ],
+        [
+          554,
+          416
+        ],
+        [
+          166,
+          416
+        ]
+      ],
+      "source_text": "ゴゴゴ",
+      "ref_ru": "Гогого",
+      "kind": "sfx",
+      "style": "sfx",
+      "id": 0
+    },
+    {
+      "bbox": [
+        110,
+        650,
+        460,
+        200
+      ],
+      "text_bbox": [
+        228,
+        713,
+        224,
+        74
+      ],
+      "polygon": [
+        [
+          126,
+          664
+        ],
+        [
+          554,
+          664
+        ],
+        [
+          554,
+          836
+        ],
+        [
+          126,
+          836
+        ]
+      ],
+      "source_text": "バキッ",
+      "ref_ru": "Баки!",
+      "kind": "sfx",
+      "style": "sfx",
+      "id": 1
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "apiVersion": "1.0",
+  "id": "example_js",
+  "name": "Example JS Source",
+  "version": "1.0.0",
+  "author": "MangaFlow contributors",
+  "description": "Reference plugin for runtime=js. Runs inside QuickJS-in-WASM and talks only to example.org.",
+  "sourceUrl": "https://example.org",
+  "allowedDomains": [
+    "example.org",
+    "*.example.org"
+  ],
+  "integrityHash": "sha256:3af672f766f89863e9e65ba0f2afd52f4371a7f21ee64bb0a4c4ac0a94534d4d",
+  "runtime": "js",
+  "entry": "index.js",
+  "permissions": [
+    "net",
+    "cache",
+    "config"
+  ],
+  "languages": [
+    "en",
+    "ja"
+  ],
+  "contentTypes": [
+    "manga",
+    "manhwa",
+    "manhua"
+  ],
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "greeting": {
+        "type": "string",
+        "title": "Greeting",
+        "default": "hi"
+      },
+      "api_token": {
+        "type": "string",
+        "title": "API token",
+        "secret": true
+      }
+    }
+  },
+  "legalNote": "Reference stub. It only queries example.org and ships no catalog."
+}

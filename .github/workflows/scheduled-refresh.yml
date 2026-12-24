@@ -1,0 +1,79 @@
+name: Scheduled source refresh
+
+# Плановая проверка новых глав/тайтлов на источнике.
+#
+# ЗАЧЕМ ОТДЕЛЬНЫЙ WORKFLOW, ЕСЛИ ЕСТЬ APSCHEDULER В БЭКЕНДЕ:
+# планировщик внутри приложения живёт только пока живёт процесс. На Render Free
+# сервис засыпает через 15 минут простоя, поэтому ночной обход просто не состоится.
+# Этот workflow «будит» сервис и запускает обход извне.
+#
+# ПОЧЕМУ НЕ ПИНГ КАЖДЫЕ 10 МИНУТ, ЧТОБЫ НЕ ДАВАТЬ ЗАСНУТЬ:
+# GitHub биллит минимум 1 минуту за каждый запуск job. Пинг каждые 10 минут — это
+# 4320 запусков в месяц ≈ 4320 минут, а бесплатный лимит для приватных
+# репозиториев — 2000 минут. Экономика не сходится, поэтому мы НЕ пытаемся
+# держать Render бодрым, а вместо этого:
+#   * принимаем холодный старт (клиент его переживает — таймаут 45 с);
+#   * обходим источники по расписанию 4 раза в сутки (~240 минут/мес).
+# Если холодный старт неприемлем — переезжайте на Oracle Always Free
+# (docs/CLOUD_DEPLOY.md, вариант B): там сервис не засыпает и этот workflow не нужен.
+on:
+  schedule:
+    # 03:00, 09:00, 15:00, 21:00 UTC
+    - cron: "0 3,9,15,21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-refresh
+  cancel-in-progress: false
+
+env:
+  API_BASE_URL: ${{ vars.MANGAFLOW_API_BASE_URL || 'https://mangaflow-api.onrender.com' }}
+
+jobs:
+  refresh:
+    name: Trigger source crawl
+    runs-on: ubuntu-latest
+    steps:
+      - name: Разбудить сервис (холодный старт до 180 с)
+        run: |
+          for i in $(seq 1 36); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 25 "$API_BASE_URL/health" || echo 000)
+            if [ "$code" = "200" ]; then
+              echo "::notice::сервис проснулся на попытке $i"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error title=Unreachable::бэкенд не ответил за 180 с"
+          exit 1
+
+      - name: Запустить обход источников
+        id: start
+        run: |
+          resp=$(curl -s --fail --max-time 30 -X POST "$API_BASE_URL/api/v1/updates/refresh" \
+                 -H 'content-type: application/json' -d '{}')
+          echo "$resp"
+          job=$(printf '%s' "$resp" | python3 -c "import json,sys;print(json.load(sys.stdin).get('job_id',''))")
+          echo "job_id=$job" >> "$GITHUB_OUTPUT"
+
+      - name: Дождаться завершения обхода
+        env:
+          JOB: ${{ steps.start.outputs.job_id }}
+        run: |
+          [ -n "$JOB" ] || { echo "::warning::job_id не получен"; exit 0; }
+          for i in $(seq 1 60); do
+            body=$(curl -s --max-time 25 "$API_BASE_URL/api/v1/updates/jobs/$JOB" || echo '{}')
+            status=$(printf '%s' "$body" | python3 -c "import json,sys;print(json.load(sys.stdin).get('status','unknown'))" 2>/dev/null || echo unknown)
+            echo "попытка $i: status=$status"
+            case "$status" in
+              completed|failed)
+                echo "$body" | python3 -c "import json,sys;d=json.load(sys.stdin);print('new_titles=',d.get('new_titles'),'new_chapters=',d.get('new_chapters'),'sources_ok=',d.get('sources_ok'),'/',d.get('sources_total'),'error=',d.get('error'))"
+                echo "### Обход завершён: $status" >> "$GITHUB_STEP_SUMMARY"
+                exit 0 ;;
+            esac
+            sleep 10
+          done
+          echo "::warning title=Timeout::обход не завершился за 10 минут — проверьте логи бэкенда"

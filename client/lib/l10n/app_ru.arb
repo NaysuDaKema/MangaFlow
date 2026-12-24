@@ -1,0 +1,558 @@
+{
+  "@@locale": "ru",
+
+  "appTitle": "MangaFlow",
+
+  "actionRetry": "Повторить",
+  "actionCancel": "Отмена",
+  "actionClose": "Закрыть",
+  "actionSave": "Сохранить",
+  "actionDelete": "Удалить",
+  "actionOk": "ОК",
+  "actionClear": "Очистить",
+  "actionApply": "Применить",
+  "actionReset": "Сбросить",
+  "actionSearch": "Поиск",
+  "actionRefresh": "Обновить",
+  "actionShare": "Поделиться",
+  "actionOpen": "Открыть",
+  "actionCopy": "Копировать",
+  "actionMore": "Ещё",
+
+  "labelLoading": "Загрузка…",
+  "labelError": "Что-то пошло не так",
+  "labelEmpty": "Здесь пока пусто",
+  "labelOffline": "Нет сети",
+  "labelUnknown": "Неизвестно",
+  "labelYes": "Да",
+  "labelNo": "Нет",
+  "labelAll": "Все",
+  "labelNone": "Нет",
+  "labelVersion": "Версия {version}",
+  "@labelVersion": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+  "labelLicense": "Лицензия",
+
+  "navHome": "Главная",
+  "navCatalog": "Каталог",
+  "navLibrary": "Библиотека",
+  "navSources": "Источники",
+  "navSettings": "Настройки",
+
+  "homeContinueReading": "Продолжить чтение",
+  "homeLatest": "Новинки",
+  "homePopular": "Популярное",
+  "homeGenres": "Жанры",
+  "homeSeeAll": "Все",
+  "homeWelcomeTitle": "Добро пожаловать в MangaFlow",
+  "homeWelcomeSubtitle": "Подключите источник в разделе «Источники», чтобы наполнить каталог.",
+  "homeNoHistory": "Вы ещё ничего не читали",
+  "homeEmpty": "Пока нечего показать",
+
+  "catalogTitle": "Каталог",
+  "catalogSearchHint": "Поиск тайтлов…",
+  "catalogFilters": "Фильтры",
+  "catalogSort": "Сортировка",
+  "catalogSortPopular": "По популярности",
+  "catalogSortLatest": "По новизне",
+  "catalogSortRating": "По рейтингу",
+  "catalogSortTitle": "По названию",
+  "catalogSortChapters": "По числу глав",
+  "catalogType": "Тип",
+  "catalogTypeManga": "Манга",
+  "catalogTypeManhwa": "Манхва",
+  "catalogTypeManhua": "Маньхуа",
+  "catalogStatus": "Статус",
+  "catalogStatusOngoing": "Выходит",
+  "catalogStatusCompleted": "Завершён",
+  "catalogStatusHiatus": "Приостановлен",
+  "catalogStatusDropped": "Заброшен",
+  "catalogStatusUnknown": "Неизвестно",
+  "catalogYearFrom": "Год от",
+  "catalogYearTo": "Год до",
+  "catalogOriginalLanguage": "Язык оригинала",
+  "catalogGenres": "Жанры",
+  "catalogTags": "Теги",
+  "catalogResetFilters": "Сбросить фильтры",
+  "catalogResultsCount": "Найдено: {count}",
+  "@catalogResultsCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "catalogEmptyTitle": "Ничего не найдено",
+  "catalogEmptySubtitle": "Измените запрос или сбросьте фильтры.",
+  "catalogSource": "Источник",
+  "catalogAnySource": "Любой источник",
+  "catalogLoadMore": "Загрузить ещё",
+
+  "titleChapters": "Главы",
+  "titleRead": "Читать",
+  "titleContinue": "Продолжить",
+  "titleAddToFavorites": "В избранное",
+  "titleRemoveFromFavorites": "Убрать из избранного",
+  "titleDescription": "Описание",
+  "titleShowMore": "Показать полностью",
+  "titleShowLess": "Свернуть",
+  "titleInfo": "Информация",
+  "titleAuthors": "Авторы",
+  "titleArtists": "Художники",
+  "titleYear": "Год",
+  "titleStatus": "Статус",
+  "titleType": "Тип",
+  "titleRating": "Рейтинг",
+  "titleTranslationStatus": "Перевод",
+  "titleTranslationNone": "Без перевода",
+  "titleTranslationPartial": "Частично переведён",
+  "titleTranslationFull": "Переведён",
+  "titleDownloadChapter": "Скачать главу",
+  "titleDownloadedChapter": "Глава скачана",
+  "titleDeleteDownload": "Удалить загрузку",
+  "titleDownloading": "Скачивание…",
+  "titleDownloadFailed": "Не удалось скачать",
+  "titleDownloadDone": "Глава скачана",
+  "titleNoChapters": "Главы недоступны",
+  "titleRelated": "Похожие тайтлы",
+  "titleChaptersCount": "Глав: {count}",
+  "@titleChaptersCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "libraryTitle": "Библиотека",
+  "libraryFavorites": "Избранное",
+  "libraryHistory": "История",
+  "libraryBookmarks": "Закладки",
+  "libraryDownloads": "Скачано",
+  "libraryEmptyFavorites": "В избранном пока пусто",
+  "libraryEmptyHistory": "История чтения пуста",
+  "libraryEmptyBookmarks": "Закладок пока нет",
+  "libraryEmptyDownloads": "Нет скачанных глав",
+  "libraryClearHistory": "Очистить историю",
+  "libraryClearHistoryConfirm": "Удалить всю историю чтения? Действие необратимо.",
+  "libraryRemoveFromHistory": "Убрать из истории",
+  "libraryDeleteDownloadConfirm": "Удалить скачанную главу с устройства?",
+  "libraryDownloadedSize": "Размер: {size}",
+  "@libraryDownloadedSize": {
+    "placeholders": { "size": { "type": "String" } }
+  },
+  "libraryOfflineNotice": "Показаны локальные данные. Сервер недоступен.",
+
+  "readerTranslate": "Перевести",
+  "readerShowOriginal": "Оригинал",
+  "readerShowTranslation": "Перевод",
+  "readerTranslating": "Перевод…",
+  "readerTranslateFailed": "Не удалось перевести страницу",
+  "readerPage": "Страница {current} из {total}",
+  "@readerPage": {
+    "placeholders": {
+      "current": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "readerOf": "из",
+  "readerPrevChapter": "Предыдущая глава",
+  "readerNextChapter": "Следующая глава",
+  "readerEndOfChapter": "Конец главы",
+  "readerSettings": "Настройки читалки",
+  "readerMode": "Режим чтения",
+  "readerModeAuto": "Автоматически",
+  "readerModePaged": "Постранично",
+  "readerModeWebtoon": "Непрерывно (вебтун)",
+  "readerFitWidth": "По ширине",
+  "readerFitHeight": "По высоте",
+  "readerFitScreen": "По экрану",
+  "readerJumpToPage": "Перейти к странице",
+  "readerRetryPage": "Повторить страницу",
+  "readerNoPages": "В этой главе нет страниц",
+  "readerChapter": "Глава",
+  "readerProgress": "Прочитано {percent}",
+  "@readerProgress": {
+    "placeholders": { "percent": { "type": "String" } }
+  },
+
+  "sourcesTitle": "Источники",
+  "sourcesWarningTitle": "Источники вы добавляете сами",
+  "sourcesWarningBody": "MangaFlow не поставляет ни каталога, ни контента. Все тайтлы, главы и страницы берутся исключительно из источников, которые вы подключаете сами. Ответственность за добавленные источники, за соблюдение их условий использования и авторских прав лежит на вас. Приложение предназначено для self-hosted использования в личных целях.",
+  "sourcesShowWarning": "Показать предупреждение",
+  "sourcesEnabled": "Включён",
+  "sourcesDisabled": "Отключён",
+  "sourcesCheck": "Проверить",
+  "sourcesChecking": "Проверка…",
+  "sourcesHealthy": "Доступен",
+  "sourcesUnhealthy": "Недоступен",
+  "sourcesRequiresConfig": "Требует настройки",
+  "sourcesConfigure": "Настроить",
+  "sourcesReload": "Перезагрузить плагины",
+  "sourcesReloaded": "Плагины перезагружены: {count}",
+  "@sourcesReloaded": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "sourcesEmpty": "Источники не подключены",
+  "sourcesLegalNote": "Правовая заметка",
+  "sourcesAddTitle": "Как добавить источник",
+  "sourcesAddBody": "Положите модуль-плагин в backend/app/sources/plugins/ и вызовите POST /sources/reload. Каждый плагин — отдельный модуль; в поставке проекта их нет.",
+  "sourcesDismiss": "Понятно",
+  "sourcesEnableAll": "Включить все",
+
+  "settingsTitle": "Настройки",
+  "settingsServer": "Сервер",
+  "settingsServerUrl": "Адрес бэкенда",
+  "settingsTestConnection": "Проверить подключение",
+  "settingsConnectionOk": "Подключение установлено",
+  "settingsConnectionFailed": "Не удалось подключиться",
+  "settingsServerStatusUnchecked": "Сервер ещё не проверялся",
+  "settingsServerStatusWarming": "Сервер просыпается…",
+  "settingsServerStatusReady": "Сервер доступен",
+  "settingsServerStatusUnavailable": "Сервер недоступен",
+  "settingsTranslatorReachable": "Воркер перевода доступен",
+  "settingsTranslatorUnreachable": "Воркер перевода недоступен",
+  "settingsReader": "Читалка",
+  "settingsTranslation": "Перевод",
+  "settingsTargetLanguage": "Язык перевода",
+  "settingsAutoTranslate": "Автоматический перевод",
+  "settingsAutoTranslateHint": "Переводить страницы на лету во время чтения",
+  "settingsImageQuality": "Качество изображений",
+  "settingsQualityLow": "Низкое",
+  "settingsQualityMedium": "Среднее",
+  "settingsQualityHigh": "Высокое",
+  "settingsQualityOriginal": "Оригинал",
+  "settingsPreloadCount": "Страниц для предзагрузки",
+  "settingsAppearance": "Оформление",
+  "settingsTheme": "Тема",
+  "settingsThemeDark": "Тёмная",
+  "settingsThemeLight": "Светлая",
+  "settingsThemeSystem": "Системная",
+  "settingsLanguage": "Язык интерфейса",
+  "settingsLanguageRu": "Русский",
+  "settingsLanguageEn": "Английский",
+  "settingsLanguageSystem": "Системный",
+  "settingsCache": "Кэш",
+  "settingsCacheTranslation": "Кэш переводов",
+  "settingsClearCache": "Очистить кэш",
+  "settingsClearCacheConfirm": "Удалить кэш переведённых страниц и скачанные изображения?",
+  "settingsCacheCleared": "Кэш очищен",
+  "settingsAbout": "О приложении",
+  "settingsAboutBody": "Self-hosted читалка манги, манхвы и маньхуа с автоматическим переводом.",
+  "settingsDisclaimer": "MangaFlow не поставляет ни каталога, ни контента и не связан с какими-либо порталами манги, издательствами или переводческими группами. Источники добавляет пользователь, и ответственность за них лежит на пользователе. Только self-hosted использование в личных целях.",
+  "settingsProfile": "Профиль",
+  "settingsNickname": "Отображаемое имя",
+  "settingsSaveProfile": "Сохранить профиль",
+
+  "errorNetwork": "Нет соединения с сервером",
+  "errorTimeout": "Сервер слишком долго не отвечает",
+  "errorNotFound": "Не найдено",
+  "errorServer": "Ошибка сервера",
+  "errorRateLimited": "Слишком много запросов, подождите",
+  "errorBadResponse": "Неожиданный ответ сервера",
+  "errorUnknown": "Неизвестная ошибка",
+  "errorNoBackend": "Укажите адрес бэкенда в настройках",
+  "errorSourceDisabled": "Источник отключён или требует настройки",
+
+  "serverWarmingTitle": "Сервер просыпается",
+  "serverWarmingBody": "Это может занять до 30 секунд. Бесплатный инстанс засыпает после 15 минут простоя.",
+  "serverWarmingRetryNow": "Повторить сейчас",
+  "serverWarmingElapsed": "{seconds} с",
+  "@serverWarmingElapsed": {
+    "placeholders": { "seconds": { "type": "int" } }
+  },
+
+  "navUpdates": "Обновления",
+
+  "updatesTitle": "Обновления",
+  "updatesCheckNow": "Проверить сейчас",
+  "updatesOnlySubscriptions": "Только подписки",
+  "updatesNewBadge": "Новое",
+  "updatesMarkSeen": "Отметить просмотренным",
+  "updatesEmpty": "Обновлений пока нет",
+  "updatesEmptySubtitle": "Нажмите «Проверить сейчас», чтобы обойти источники, или подпишитесь на тайтл.",
+  "updatesEmptySubscriptions": "По вашим подпискам новых глав нет.",
+  "updatesJobRunning": "Обход источников: {done} из {total}",
+  "@updatesJobRunning": {
+    "placeholders": { "done": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "updatesCheckDone": "Проверка завершена: новых — {count}",
+  "@updatesCheckDone": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "subscriptionsTitle": "Подписки",
+  "subscriptionsEmpty": "Подписок нет",
+  "subscriptionsEmptySubtitle": "Подпишитесь на тайтл — его новые главы появятся в «Обновлениях».",
+  "subscriptionsNotifyAll": "Всё",
+  "subscriptionsNotifyNewChapters": "Новые главы",
+  "subscriptionsNotifyMuted": "Без уведомлений",
+  "subscriptionsFilterTitle": "Фильтр глав",
+  "subscriptionsMinNumber": "Минимальный номер главы",
+  "subscriptionsMinNumberAny": "Любой номер",
+  "subscriptionsMinNumberFrom": "С {number}",
+  "@subscriptionsMinNumberFrom": {
+    "placeholders": { "number": { "type": "String" } }
+  },
+  "subscriptionsMinNumberHint": "например 50",
+  "subscriptionsMinNumberInvalid": "Введите число, например 50 или 12.5",
+  "subscriptionsLanguageAny": "Любой язык",
+  "subscriptionsSkipFillers": "Пропускать филлеры",
+  "subscriptionsUnread": "Непрочитанных: {count}",
+  "@subscriptionsUnread": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "subscriptionsSince": "С {date}",
+  "@subscriptionsSince": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "subscriptionsOpenTitle": "Открыть тайтл",
+  "subscriptionsUnsubscribe": "Отписаться",
+  "subscriptionsUnsubscribeConfirm": "Отписаться от «{name}»?",
+  "@subscriptionsUnsubscribeConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "subscriptionsRemoved": "Вы отписались",
+
+  "syncTitle": "Синхронизация",
+  "syncStatus": "Статус",
+  "syncRevision": "Ревизия {revision}",
+  "@syncRevision": {
+    "placeholders": { "revision": { "type": "int" } }
+  },
+  "syncEtagLabel": "ETag: {etag}",
+  "@syncEtagLabel": {
+    "placeholders": { "etag": { "type": "String" } }
+  },
+  "syncEtagMissing": "сервер не сообщил",
+  "syncDeviceId": "Устройство: {id}",
+  "@syncDeviceId": {
+    "placeholders": { "id": { "type": "String" } }
+  },
+  "syncLastUpdate": "Последнее изменение: {date}",
+  "@syncLastUpdate": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "syncStateUnavailable": "Сервер не вернул состояние синхронизации. Проверьте, что sync включён на бэкенде.",
+  "syncDevices": "Устройства",
+  "syncDevicesEmpty": "Другие устройства ещё не синхронизировались.",
+  "syncCurrentDevice": "это устройство",
+  "syncPull": "Получить изменения",
+  "syncPush": "Отправить изменения",
+  "syncNotModified": "Уже актуально (304 Not Modified)",
+  "syncPullDone": "Получено записей: {count}",
+  "@syncPullDone": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncPushDone": "Отправлено записей: {count}",
+  "@syncPushDone": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncRevisionMoved": "Другое устройство изменило состояние (412). Получите изменения заново и повторите.",
+  "syncNothingToPush": "Сначала получите изменения: отправлять пока нечего.",
+  "syncConflicts": "Конфликты",
+  "syncConflictHint": "Два устройства изменили одну запись в пределах окна расхождения, поэтому автослияние не выполнено. Выберите версию вручную.",
+  "syncConflictNone": "Конфликтов нет",
+  "syncConflictNoneSubtitle": "У каждой записи ровно одна однозначная версия.",
+  "syncChooseVersion": "Выбрать",
+  "syncKeepBoth": "Оставить обе",
+  "syncKeepBothAll": "Оставить обе для всех",
+  "syncConflictResolved": "Конфликт разрешён",
+  "syncResolvePartial": "Разрешено: {ok}, с ошибкой: {failed}. Последняя ошибка: {error}",
+  "@syncResolvePartial": {
+    "placeholders": {
+      "ok": { "type": "int" },
+      "failed": { "type": "int" },
+      "error": { "type": "String" }
+    }
+  },
+  "syncTransport": "Транспорт",
+  "syncTransportHttp": "Self-hosted HTTP",
+  "syncTransportHttpHint": "Референсный транспорт: ETag и op-log, без третьих сторон.",
+  "syncTransportFolder": "Папка (Syncthing / WebDAV)",
+  "syncTransportFolderHint": "Тот же JSON-конверт файлом mangaflow-sync.json.",
+  "syncTransportGit": "Git-репозиторий",
+  "syncTransportGitHint": "Версионируемая история в ветке mangaflow-sync: аудит и откат.",
+  "syncTransportOpds": "OPDS",
+  "syncTransportOpdsHint": "Только импорт/экспорт каталога. OPDS не описывает прогресс и конфликты.",
+  "syncSecretsTitle": "Пароли, cookies и токены не синхронизируются",
+  "syncSecretsBody": "В конверте могут ехать только прогресс, закладки, состояние прочтения, библиотека, избранное, настройки читалки на тайтл, список источников, подписки и глоссарий. Поля для секрета не существует: на бэкенде отдельное хранилище secrets, которое никогда не сериализуется, а любое поле с token, secret, password или cookie отклоняется с 422.",
+  "syncEnvelope": "Конверт",
+  "syncEnvelopeHint": "JSON-контейнер, которым обмениваются все транспорты. Экспорт просит бэкенд материализовать его; импорт принимает содержимое файла.",
+  "syncEnvelopeRecords": "Записей в конверте: {count}",
+  "@syncEnvelopeRecords": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncEnvelopeChecksum": "Контрольная сумма: {checksum}",
+  "@syncEnvelopeChecksum": {
+    "placeholders": { "checksum": { "type": "String" } }
+  },
+  "syncExport": "Экспорт",
+  "syncImport": "Импорт",
+  "syncExportDone": "Экспортировано записей: {count}",
+  "@syncExportDone": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncImportDone": "Импортировано записей: {count}",
+  "@syncImportDone": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "syncImportLabel": "JSON конверта",
+  "syncImportHint": "Вставьте содержимое mangaflow-sync.json",
+  "syncImportEmpty": "Сначала вставьте JSON конверта",
+  "syncCopyEnvelope": "Скопировать конверт",
+  "syncCopied": "Конверт скопирован в буфер обмена",
+
+  "pluginsTitle": "Плагины",
+  "pluginsEmpty": "Плагинов нет",
+  "pluginsEmptySubtitle": "Плагин — это manifest.json и модуль .wasm (или .js). Плагины исполняются только на бэкенде, в его песочнице.",
+  "pluginsInstall": "Установить из файла",
+  "pluginsInstallHint": "Укажите абсолютные пути. На Android файлы должны быть доступны приложению (его приватный каталог). Бэкенд повторно проверит манифест и хэш целостности.",
+  "pluginsManifestPath": "Путь к manifest.json",
+  "pluginsModulePath": "Путь к module.wasm / index.js",
+  "pluginsValidate": "Проверить манифест",
+  "pluginsReload": "Перечитать каталог",
+  "pluginsReloaded": "Плагинов перечитано: {count}",
+  "@pluginsReloaded": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "pluginsVersionLine": "Версия {version} · {author}",
+  "@pluginsVersionLine": {
+    "placeholders": { "version": { "type": "String" }, "author": { "type": "String" } }
+  },
+  "pluginsApiVersion": "API {version}",
+  "@pluginsApiVersion": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+  "pluginsBuiltIn": "встроенный",
+  "pluginsHealthOk": "Работает",
+  "pluginsHealthDisabled": "Выключен",
+  "pluginsDegraded": "Деградирован",
+  "pluginsIncompatible": "Несовместимый API {version}",
+  "@pluginsIncompatible": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+  "pluginsUnsigned": "Нет хэша целостности",
+  "pluginsAllowedDomains": "Разрешённые домены: {domains}",
+  "@pluginsAllowedDomains": {
+    "placeholders": { "domains": { "type": "String" } }
+  },
+  "pluginsLastError": "Последняя ошибка: {error}",
+  "@pluginsLastError": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "pluginsAudit": "Журнал аудита",
+  "pluginsAuditEmpty": "Вызовов пока не зафиксировано",
+  "pluginsConfig": "Настроить",
+  "pluginsConfigEmpty": "Плагин не объявляет конфигурацию.",
+  "pluginsConfigHint": "Значения проверяет хост по configSchema плагина.",
+  "pluginsConfigRequired": "Обязательное поле: {field}",
+  "@pluginsConfigRequired": {
+    "placeholders": { "field": { "type": "String" } }
+  },
+  "pluginsConfigSaved": "Конфигурация сохранена",
+  "pluginsCheck": "Проверить",
+  "pluginsHealthy": "Исправен",
+  "pluginsUnhealthy": "Не отвечает",
+  "pluginsUpdate": "Обновить",
+  "pluginsUpdated": "Обновлён: {name}",
+  "@pluginsUpdated": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "pluginsInstalled": "Установлен: {name}",
+  "@pluginsInstalled": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "pluginsDeleted": "Плагин удалён",
+  "pluginsDeleteConfirm": "Удалить «{name}»? Его конфигурация и кэш будут удалены.",
+  "@pluginsDeleteConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "pluginsFileMissing": "Файл не найден или недоступен: {path}",
+  "@pluginsFileMissing": {
+    "placeholders": { "path": { "type": "String" } }
+  },
+  "pluginsErrorIntegrity": "Хэш модуля не совпал с integrityHash: плагин не установлен.",
+  "pluginsErrorApiVersion": "Плагин рассчитан на неподдерживаемую версию API.",
+  "pluginsErrorSandbox": "Песочница плагинов на этом хосте недоступна (рантайм js не входит в поставку).",
+  "pluginsLinkFailed": "Не удалось открыть ссылку",
+  "pluginsLegalTitle": "Ответственность за установленные плагины на вас",
+  "pluginsLegalBody": "MangaFlow не поставляет ни контента, ни источников. Плагин — это сторонний код, который исполняется на вашем собственном бэкенде и ходит на сайты, которые вы настроили. Устанавливая его, вы принимаете решение сами, и соблюдение закона и правил этих сайтов — ваша ответственность. Ставьте только те плагины, которым доверяете, и проверяйте разрешённые домены, права и журнал аудита перед включением.",
+  "pluginsLegalMore": "Понятно",
+  "pluginsLegalAccept": "Понятно",
+
+  "readerSettingsTitle": "Настройки тайтла",
+  "readerSettingsGlobal": "глобально",
+  "readerSettingsOverride": "свои",
+  "readerSettingsOverrides": "Переопределено полей: {count}",
+  "@readerSettingsOverrides": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "readerSettingsMode": "Режим",
+  "readerSettingsFit": "Вписывание",
+  "readerSettingsBrightness": "Яркость",
+  "readerSettingsRtl": "Справа налево",
+  "readerSettingsRtlOn": "Справа налево",
+  "readerSettingsRtlOff": "Слева направо",
+  "readerSettingsRtlHint": "Манга читается справа налево, манхва и маньхуа — слева направо.",
+  "readerSettingsPreload": "Предзагрузка страниц",
+  "readerSettingsReset": "Сбросить к глобальным",
+  "readerMode": "Режим читалки",
+  "readerModeAuto": "Авто",
+  "readerModePaged": "Страницы",
+  "readerModeWebtoon": "Вебтун",
+  "readerFitContain": "Вся страница",
+  "readerFitCover": "Заполнить",
+  "readerFitWidth": "По ширине",
+  "readerFitHeight": "По высоте",
+  "readerFitOriginal": "Оригинальный размер",
+
+  "cbzTitle": "CBZ-архивы",
+  "cbzExportSection": "Экспорт скачанных глав",
+  "cbzExportHint": "Каждая глава сохраняется в CBZ со встроенным ComicInfo.xml (серия, номер, автор, язык, Manga: YesAndRightToLeft для манги).",
+  "cbzNoDownloads": "Ничего не скачано",
+  "cbzNoDownloadsHint": "Сначала скачайте главу со страницы тайтла.",
+  "cbzChapterLine": "Глава {number} · страниц: {pages}",
+  "@cbzChapterLine": {
+    "placeholders": { "number": { "type": "String" }, "pages": { "type": "int" } }
+  },
+  "cbzExportButton": "Экспорт",
+  "cbzExportSuccess": "Сохранено: {path} (страниц: {pages})",
+  "@cbzExportSuccess": {
+    "placeholders": { "path": { "type": "String" }, "pages": { "type": "int" } }
+  },
+  "cbzImportSection": "Импорт CBZ",
+  "cbzImportHint": "Изображения распакуются в офлайн-раскладку главы под источником localfolder и появятся в библиотеке.",
+  "cbzImportPathLabel": "Путь к файлу .cbz",
+  "cbzImportButton": "Импорт",
+  "cbzImportPathEmpty": "Укажите путь к файлу .cbz",
+  "cbzImportMissing": "Файл не найден: {path}",
+  "@cbzImportMissing": {
+    "placeholders": { "path": { "type": "String" } }
+  },
+  "cbzImportSuccess": "Импортировано «{name}»: страниц {pages}",
+  "@cbzImportSuccess": {
+    "placeholders": { "name": { "type": "String" }, "pages": { "type": "int" } }
+  },
+  "cbzImportEmpty": "Файлы .cbz не найдены",
+  "cbzImportEmptyHint": "Положите архив в папку экспорта приложения или вставьте абсолютный путь выше.",
+  "cbzScanFolders": "Просканировать папки",
+  "cbzFoundFiles": "Найденные архивы",
+  "cbzOpenFolder": "Открыть папку экспорта",
+  "cbzOpenFolderFailed": "Не удалось открыть папку",
+  "cbzPaste": "Вставить из буфера",
+
+  "notificationsTitle": "Уведомления",
+  "notificationsEnable": "Проверять новые главы в фоне",
+  "notificationsInterval": "Каждые {minutes} мин",
+  "@notificationsInterval": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
+  "notificationsDesktopHint": "На Android опрос идёт локально через WorkManager и показывается локальное уведомление; Firebase не используется. На Desktop число непрочитанных показывается бейджем в навигации.",
+  "notificationsPermissionDenied": "Android 13+ требует разрешение на уведомления. Выдайте его в настройках системы, чтобы получать оповещения о главах.",
+  "notificationsTest": "Отправить тестовое уведомление",
+  "notificationsRequestPermission": "Запросить разрешение",
+
+  "settingsSync": "Синхронизация",
+  "settingsSyncHint": "Устройства, конфликты и конверт синхронизации",
+  "settingsSubscriptions": "Подписки",
+  "settingsSubscriptionsHint": "Режим уведомлений и фильтр глав по тайтлу",
+  "settingsPlugins": "Плагины",
+  "settingsPluginsHint": "Реестр, статус песочницы и журнал аудита",
+  "settingsCbz": "CBZ-архивы",
+  "settingsCbzHint": "Офлайн-экспорт и импорт",
+  "libraryCbzAction": "CBZ-архивы"
+}

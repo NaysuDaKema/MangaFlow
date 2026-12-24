@@ -1,0 +1,173 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# MangaFlow — ПРОДАКШН-стек для Oracle Cloud Always Free (вариант B).
+#
+# Отличия от docker-compose.yml (dev):
+#   * нет профилей и dev-удобств — всё поднимается сразу;
+#   * nginx терминирует TLS (Let's Encrypt) и проксирует на backend/translator;
+#   * PostgreSQL обязателен (SQLite в проде на нескольких контейнерах не годится);
+#   * переводчик собирается в FULL-режиме (torch + OCR), потому что на Oracle
+#     Always Free есть 4 ядра и 24 ГБ — в отличие от Render Free с 512 МБ.
+#
+# Запуск на VM:
+#   cp deploy/.env.example deploy/.env && $EDITOR deploy/.env
+#   docker compose -f docker-compose.prod.yml up -d
+#
+# Обновление (это же выполняет .github/workflows/deploy-backend.yml):
+#   git pull && docker compose -f docker-compose.prod.yml pull \
+#     && docker compose -f docker-compose.prod.yml up -d --remove-orphans
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: mangaflow-prod
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-restart: &restart
+  restart: always
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    <<: [*restart, *logging]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mangaflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-mangaflow}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mangaflow} -d ${POSTGRES_DB:-mangaflow}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    # Наружу порт НЕ публикуем: база доступна только внутри сети compose.
+    expose:
+      - "5432"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: ${IMAGE_BACKEND:-mangaflow-backend:local}
+    <<: [*restart, *logging]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      translator:
+        condition: service_started
+    environment:
+      MANGAFLOW_ENV: prod
+      MANGAFLOW_HOST: 0.0.0.0
+      MANGAFLOW_PORT: "8000"
+      MANGAFLOW_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-mangaflow}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-mangaflow}
+      MANGAFLOW_SECRET_KEY: ${MANGAFLOW_SECRET_KEY:?set MANGAFLOW_SECRET_KEY in deploy/.env}
+      MANGAFLOW_CORS_ORIGINS: ${MANGAFLOW_CORS_ORIGINS:-*}
+      MANGAFLOW_TRANSLATOR_URL: http://translator:8100
+      MANGAFLOW_TRANSLATOR_ENABLED: "true"
+      MANGAFLOW_ALEMBIC_AUTOUPGRADE: "true"
+      MANGAFLOW_CACHE_DIR: /app/data/cache
+      MANGAFLOW_PLUGINS_DIR: /app/data/plugins
+      MANGAFLOW_SOURCES: ${MANGAFLOW_SOURCES:-mangadex,localfolder}
+      MANGAFLOW_RATE_LIMIT_PER_MINUTE: ${MANGAFLOW_RATE_LIMIT_PER_MINUTE:-120}
+      # Публичный URL виден всем — прокси изображений на приватные адреса закрыт.
+      MANGAFLOW_ALLOW_PRIVATE_IMAGE_HOSTS: "false"
+      MANGAFLOW_METRICS_TOKEN: ${MANGAFLOW_METRICS_TOKEN:-}
+      MANGAFLOW_UPDATE_ENABLED: ${MANGAFLOW_UPDATE_ENABLED:-true}
+      MANGAFLOW_UPDATE_INTERVAL_MINUTES: ${MANGAFLOW_UPDATE_INTERVAL_MINUTES:-60}
+      MANGAFLOW_SYNC_ENABLED: "true"
+      MANGAFLOW_OPDS_ENABLED: ${MANGAFLOW_OPDS_ENABLED:-true}
+      MANGAFLOW_LOG_LEVEL: ${MANGAFLOW_LOG_LEVEL:-INFO}
+    volumes:
+      - backend-data:/app/data
+      # Пользовательские плагины источников подкладываются на VM без пересборки.
+      - ./plugins:/app/data/plugins:ro
+      # Свои файлы для localfolder (опционально).
+      - ${MANGAFLOW_LIBRARY_DIR:-./library}:/library:ro
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/api/v1/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  translator:
+    build:
+      context: ./translator
+      dockerfile: Dockerfile
+      args:
+        # FULL по умолчанию: на Oracle Always Free хватает RAM под torch + OCR.
+        # Для ARM-инстанса см. предупреждение в docs/CLOUD_DEPLOY.md
+        # (PaddlePaddle не публикует официальных aarch64-колёс).
+        INSTALL_FULL: ${TRANSLATOR_FULL:-true}
+    image: ${IMAGE_TRANSLATOR:-mangaflow-translator:local}
+    <<: [*restart, *logging]
+    environment:
+      MANGAFLOW_WORKER_HOST: 0.0.0.0
+      MANGAFLOW_WORKER_PORT: "8100"
+      MANGAFLOW_DEVICE: ${TRANSLATOR_DEVICE:-cpu}
+      MANGAFLOW_DETECTOR_WEIGHTS: /app/models/bubble_yolov8n.pt
+      MANGAFLOW_FONT_PATH: /app/fonts/NotoSans-Regular.ttf
+      MANGAFLOW_MT_ENGINE: ${MANGAFLOW_MT_ENGINE:-echo}
+      MANGAFLOW_MT_CHAIN: ${MANGAFLOW_MT_CHAIN:-yandex,google,libre,ollama}
+      MANGAFLOW_YANDEX_API_KEY: ${MANGAFLOW_YANDEX_API_KEY:-}
+      MANGAFLOW_YANDEX_FOLDER_ID: ${MANGAFLOW_YANDEX_FOLDER_ID:-}
+      MANGAFLOW_GOOGLE_API_KEY: ${MANGAFLOW_GOOGLE_API_KEY:-}
+      MANGAFLOW_INPAINT_MODE: ${MANGAFLOW_INPAINT_MODE:-opencv}
+      MANGAFLOW_CACHE_DIR: /data/cache
+      MANGAFLOW_LOG_LEVEL: ${MANGAFLOW_LOG_LEVEL:-INFO}
+    volumes:
+      - translator-cache:/data/cache
+      - ./translator/models:/app/models:ro
+      - ./translator/fonts:/app/fonts:ro
+    expose:
+      - "8100"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import json,urllib.request;print(json.load(urllib.request.urlopen('http://127.0.0.1:8100/health'))['status'])\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  nginx:
+    image: nginx:1.27-alpine
+    <<: [*restart, *logging]
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - certbot-webroot:/var/www/certbot
+      - certbot-certs:/etc/letsencrypt:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Разовый выпуск/продление сертификата:
+  #   docker compose -f docker-compose.prod.yml run --rm certbot certonly \
+  #     --webroot -w /var/www/certbot -d "$DOMAIN" --email "$ADMIN_EMAIL" --agree-tos -n
+  certbot:
+    image: certbot/certbot:latest
+    profiles: ["tls"]
+    volumes:
+      - certbot-webroot:/var/www/certbot
+      - certbot-certs:/etc/letsencrypt
+    entrypoint: ["certbot"]
+
+volumes:
+  pgdata:
+  backend-data:
+  translator-cache:
+  certbot-webroot:
+  certbot-certs:

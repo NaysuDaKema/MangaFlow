@@ -1,0 +1,125 @@
+"""Commented template for a MangaFlow source plugin.
+
+Copy this file to ``example_source.py`` (drop the ``.example`` suffix) to activate
+it, then edit the ``id``, ``name`` and the five required methods.
+
+The module is *not* imported while it keeps the ``.example`` suffix, so a broken
+draft cannot break startup.
+"""
+
+from __future__ import annotations
+
+from app.core.errors import NotFoundError
+from app.sources.base import SourceAdapter, SourceCapabilities
+from app.sources.models import (
+    ChapterList,
+    RawChapter,
+    RawPage,
+    RawTitle,
+    SearchQuery,
+    SearchResult,
+)
+
+
+class ExampleSource(SourceAdapter):
+    """A read-only example source.
+
+    Class attributes describe the source to the API and to the UI. Keep ``id`` a
+    lowercase slug: it becomes the prefix of every global id this source hands out
+    (``exampl:123``).
+    """
+
+    id = "example"
+    name = "Example source"
+    version = "1.0.0"
+    icon_url = None
+    homepage = "https://example.invalid"
+    languages = ("en",)
+    content_types = ("manga", "manhwa", "manhua")
+
+    #: Shown verbatim in the Sources screen. Be honest and specific.
+    legal_note = (
+        "Template source. Replace this text with the reason you are allowed to use "
+        "the upstream service, and respect its terms of service and robots policy."
+    )
+
+    capabilities = SourceCapabilities(
+        search=True, browse=True, chapters=True, pages=True, genres=False
+    )
+
+    #: Set to True when the source is useless until configured; then implement
+    #: ``is_configured()`` and declare ``config_schema``.
+    requires_config = False
+
+    config_schema: dict[str, object] = {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": False,
+    }
+
+    # ------------------------------------------------------------------ health
+    async def health(self) -> None:
+        """Cheap liveness probe.
+
+        Raise any exception when the source is unhealthy; the registry turns it into
+        ``{"healthy": false, "error": "..."}`` for ``POST /sources/{id}/check``.
+        Doing nothing means "assume healthy".
+        """
+
+    # ------------------------------------------------------------------ search
+    async def search(self, query: SearchQuery) -> SearchResult:
+        """Return one page of titles for the catalog.
+
+        ``query`` is already normalized: ``page`` is 1-based, ``page_size`` is
+        1..100, ``sort`` is one of ``popular|latest|rating|title|chapters``.
+        """
+        _ = query
+        return SearchResult(items=[], total=0, page=1, page_size=24, has_more=False)
+
+    # ------------------------------------------------------------------- title
+    async def get_title(self, native_id: str) -> RawTitle:
+        """Return one title, or raise ``NotFoundError`` for a real 404."""
+        if not native_id:
+            raise NotFoundError("Empty title id")
+        return RawTitle(source_id=self.id, native_id=native_id, title=native_id)
+
+    # ---------------------------------------------------------------- chapters
+    async def get_chapters(
+        self,
+        title_native_id: str,
+        *,
+        page: int = 1,
+        page_size: int = 100,
+        languages: list[str] | None = None,
+    ) -> ChapterList:
+        """Return one page of chapters, newest or oldest first (your choice)."""
+        _ = (title_native_id, page, page_size, languages)
+        return ChapterList(items=[], total=0, page=page, page_size=page_size, has_more=False)
+
+    async def get_chapter(self, chapter_native_id: str) -> RawChapter:
+        """Return one chapter's metadata."""
+        return RawChapter(
+            source_id=self.id,
+            native_id=chapter_native_id,
+            title_native_id="",
+            number=None,
+        )
+
+    # ------------------------------------------------------------------- pages
+    async def get_pages(self, chapter_native_id: str) -> list[RawPage]:
+        """Return page images in reading order.
+
+        Keep URLs ``http(s)``: the API wraps them into ``/api/v1/image?url=...`` and
+        the proxy enforces the SSRF policy.
+        """
+        _ = chapter_native_id
+        return []
+
+    # ----------------------------------------------------------- housekeeping
+    async def aclose(self) -> None:
+        """Close any HTTP client you created lazily."""
+
+
+# The registry reads ``SOURCES`` first; a class with a non-empty ``id`` is also
+# discovered automatically, so this line is optional but explicit.
+SOURCES = [ExampleSource]

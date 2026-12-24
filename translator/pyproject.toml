@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mangaflow-translator"
+version = "1.0.0"
+description = "MangaFlow translation worker: detect -> OCR -> translate -> typeset manga pages (docs/API.md, port 8100)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1.0",
+  "uvicorn>=0.30,<1.0",
+  "pillow>=10.4",
+  "numpy>=1.26",
+  "httpx>=0.27",
+  "pydantic-settings>=2.4",
+  "python-multipart>=0.0.9",
+  "tenacity>=8.5",
+]
+
+[project.optional-dependencies]
+full = [
+  "torch>=2.4",
+  "torchvision>=0.19",
+  "ultralytics>=8.3",
+  "opencv-python-headless>=4.10",
+  "manga-ocr>=0.1.11",
+  "paddleocr>=2.7",
+  "paddlepaddle>=2.6",
+  "pytesseract>=0.3.13",
+  # inpainting (D-06) and the neural golden metric
+  "onnxruntime>=1.18",
+  "unbabel-comet>=2.2",
+  # only for MANGAFLOW_INPAINT_MODE=diffusion (explicit opt-in)
+  "diffusers>=0.31",
+  "transformers>=4.44",
+  "accelerate>=1.0",
+]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[tool.setuptools]
+packages = ["worker", "worker.stages"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+filterwarnings = ["ignore::DeprecationWarning"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["."]
+exclude = [".venv", ".venv*", "venv", "data", "models", "__pycache__"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "SIM", "RUF", "ASYNC", "S"]
+ignore = [
+  "E501",    # line length is handled by the formatter
+  "S101",    # assert is fine in tests
+  "S311",    # we do not need cryptographic randomness
+  "S104",    # binding 0.0.0.0 is the point of a self-hosted worker
+  "S110",    # best-effort cleanup (cache unlink, otimestamps) is intentional
+  "N818",    # exception names already read well
+  "RUF001",  # Cyrillic / CJK literals are the subject matter, not typos
+  "RUF046",  # explicit int() keeps the frozen JSON types obvious at the boundary
+  "ASYNC109",# the timeout is a parameter of our own HTTP helper, not asyncio.timeout
+  "SIM105",  # explicit try/except reads better than contextlib.suppress here
+  "SIM108",  # the if/else branches document intent better than a ternary
+  "RUF012",  # mutable class attributes are annotated where it matters
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "SLF001"]
+"worker/stages/detect.py" = ["C901"]  # the lite detector is a long pipeline by nature
+
+[tool.ruff.lint.isort]
+known-first-party = ["worker"]

@@ -1,0 +1,127 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# MangaFlow — nginx для Oracle-варианта (обратный прокси + TLS).
+#
+# Это ШАБЛОН. `deploy/bootstrap-vm.sh` подставляет ${DOMAIN} и ${ADMIN_EMAIL}
+# и сохраняет результат в deploy/nginx.conf (он в .gitignore, потому что
+# содержит ваш домен). Правьте шаблон, а не отрендеренный файл.
+#
+# Роли nginx:
+#   1. терминирует TLS (Let's Encrypt, выпуск — через webroot ACME);
+#   2. проксирует /api/ и /opds на backend;
+#   3. проксирует /translate* на воркер перевода (долгие запросы — свои таймауты);
+#   4. ограничивает частоту запросов: публичный URL виден всем.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Зона ограничения частоты: ключ — IP клиента.
+# 10 r/s со всплеском до 30 — с запасом для читалки (много картинок подряд),
+# но отсекает скрейперы и случайные циклы.
+limit_req_zone $binary_remote_addr zone=api_zone:10m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=img_zone:10m rate=30r/s;
+limit_req_status 429;
+
+upstream mangaflow_backend {
+    server backend:8000;
+    keepalive 32;
+}
+
+upstream mangaflow_translator {
+    server translator:8100;
+    keepalive 8;
+}
+
+# HTTP: только ACME-челлендж и редирект на HTTPS.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_ciphers         HIGH:!aNULL:!MD5;
+    ssl_session_cache   shared:SSL:10m;
+    ssl_session_timeout 1d;
+
+    # Клиент не должен знать, что за прокси, но и скрывать версию незачем.
+    server_tokens off;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    # Страница манги бывает тяжёлой, но не бесконечно.
+    client_max_body_size 32m;
+
+    # ── Health без ограничения частоты: его дергают мониторинг и CI ──────────
+    location = /health {
+        proxy_pass http://mangaflow_backend/api/v1/health;
+        access_log off;
+    }
+
+    location = /metrics {
+        # Метрики наружу не отдаём: они раскрывают структуру нагрузки.
+        # Смотреть локально: docker compose exec backend curl -s localhost:8000/metrics
+        return 403;
+    }
+
+    # ── API ─────────────────────────────────────────────────────────────────
+    location /api/ {
+        limit_req zone=api_zone burst=30 nodelay;
+        proxy_pass http://mangaflow_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection        "";
+        proxy_read_timeout 120s;
+
+        # Прогрев инстанса: не рвать соединение, пока бэкенд просыпается.
+        proxy_connect_timeout 30s;
+    }
+
+    # ── Прокси изображений: отдельный, более щедрый лимит ───────────────────
+    location /api/v1/image {
+        limit_req zone=img_zone burst=60 nodelay;
+        proxy_pass http://mangaflow_backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_read_timeout 120s;
+        # Отданные картинки кэшируются на клиенте и в CDN-подобном слое nginx.
+        proxy_cache_valid 200 7d;
+    }
+
+    # ── Воркер перевода: перевод страницы — долгая операция ────────────────
+    location /translate {
+        limit_req zone=api_zone burst=10 nodelay;
+        proxy_pass http://mangaflow_translator;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        # OCR + MT + рендер на CPU: 5 минут — реалистичный потолок.
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+        client_max_body_size 32m;
+    }
+
+    location / {
+        return 404;
+    }
+}

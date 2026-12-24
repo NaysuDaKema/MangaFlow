@@ -1,0 +1,161 @@
+{
+  "page_id": "g05_ko_webtoon",
+  "file": "g05_ko_webtoon.png",
+  "lang": "ko",
+  "category": "ko_webtoon",
+  "background": "webtoon",
+  "width": 720,
+  "height": 1040,
+  "synthetic": true,
+  "generator": "golden/build_golden.py",
+  "blocks": [
+    {
+      "bbox": [
+        70,
+        80,
+        250,
+        130
+      ],
+      "text_bbox": [
+        123,
+        120,
+        144,
+        50
+      ],
+      "polygon": [
+        [
+          86,
+          94
+        ],
+        [
+          304,
+          94
+        ],
+        [
+          304,
+          196
+        ],
+        [
+          86,
+          196
+        ]
+      ],
+      "source_text": "기다려!",
+      "ref_ru": "Подожди!",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 0
+    },
+    {
+      "bbox": [
+        360,
+        120,
+        300,
+        140
+      ],
+      "text_bbox": [
+        382,
+        168,
+        256,
+        44
+      ],
+      "polygon": [
+        [
+          376,
+          134
+        ],
+        [
+          644,
+          134
+        ],
+        [
+          644,
+          246
+        ],
+        [
+          376,
+          246
+        ]
+      ],
+      "source_text": "네 이름이 뭐야?",
+      "ref_ru": "Как тебя зовут?",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 1
+    },
+    {
+      "bbox": [
+        90,
+        450,
+        320,
+        140
+      ],
+      "text_bbox": [
+        137,
+        495,
+        226,
+        50
+      ],
+      "polygon": [
+        [
+          106,
+          464
+        ],
+        [
+          394,
+          464
+        ],
+        [
+          394,
+          576
+        ],
+        [
+          106,
+          576
+        ]
+      ],
+      "source_text": "나는 지수야",
+      "ref_ru": "Я Чису",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 2
+    },
+    {
+      "bbox": [
+        420,
+        500,
+        240,
+        130
+      ],
+      "text_bbox": [
+        474,
+        540,
+        132,
+        50
+      ],
+      "polygon": [
+        [
+          436,
+          514
+        ],
+        [
+          644,
+          514
+        ],
+        [
+          644,
+          616
+        ],
+        [
+          436,
+          616
+        ]
+      ],
+      "source_text": "반가워",
+      "ref_ru": "Рада познакомиться",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 3
+    }
+  ]
+}

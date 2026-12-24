@@ -1,0 +1,87 @@
+{
+  "page_id": "g09_sfx_on_art",
+  "file": "g09_sfx_on_art.png",
+  "lang": "ja",
+  "category": "sfx",
+  "background": "artwork",
+  "width": 720,
+  "height": 1040,
+  "synthetic": true,
+  "generator": "golden/build_golden.py",
+  "blocks": [
+    {
+      "bbox": [
+        120,
+        180,
+        470,
+        200
+      ],
+      "text_bbox": [
+        243,
+        245,
+        224,
+        70
+      ],
+      "polygon": [
+        [
+          136,
+          194
+        ],
+        [
+          574,
+          194
+        ],
+        [
+          574,
+          366
+        ],
+        [
+          136,
+          366
+        ]
+      ],
+      "source_text": "ドドド",
+      "ref_ru": "Дододо",
+      "kind": "sfx",
+      "style": "sfx",
+      "id": 0
+    },
+    {
+      "bbox": [
+        90,
+        620,
+        500,
+        190
+      ],
+      "text_bbox": [
+        192,
+        678,
+        296,
+        74
+      ],
+      "polygon": [
+        [
+          106,
+          634
+        ],
+        [
+          574,
+          634
+        ],
+        [
+          574,
+          796
+        ],
+        [
+          106,
+          796
+        ]
+      ],
+      "source_text": "ザワザワ",
+      "ref_ru": "Зава-зава",
+      "kind": "sfx",
+      "style": "sfx",
+      "id": 1
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# MangaFlow — .gitignore
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── секреты: никогда в репозиторий ───────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+**/key.properties
+**/serviceAccountKey.json
+
+# ── пользовательские плагины источников ──────────────────────────────────────
+# в поставке — только README.md и *.py.example
+backend/app/sources/plugins/*.py
+!backend/app/sources/plugins/__init__.py
+backend/app/sources/plugins/configs/*
+
+# ── Python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+.venv-verify/
+env/
+*.egg-info/
+.eggs/
+.pytest_cache/
+# Тесты создают временные каталоги прямо в проекте (фикстуры со «сломанными» файлами
+# и отладочные прогоны). Всё это — мусор, а не исходники.
+pytest-of-*/
+dbg*/
+dbg-*/
+probe-*/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ── данные и кэш бэкенда / воркера ───────────────────────────────────────────
+backend/data/
+translator/data/
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# веса моделей: большие, скачиваются отдельно
+translator/models/*.pt
+translator/models/*.onnx
+translator/models/*.pth
+!translator/models/README.md
+!translator/models/.gitkeep
+
+# шрифты: лицензируются отдельно
+translator/fonts/*.ttf
+translator/fonts/*.otf
+!translator/fonts/README.md
+!translator/fonts/.gitkeep
+
+# ── Flutter / Dart ───────────────────────────────────────────────────────────
+client/.dart_tool/
+client/.flutter-plugins
+client/.flutter-plugins-dependencies
+client/.packages
+client/build/
+client/.pub-cache/
+client/.pub/
+client/pubspec.lock
+client/lib/l10n/generated/
+client/**/generated_plugin_registrant.*
+client/**/generated_plugins.cmake
+
+# android
+client/android/.gradle/
+client/android/local.properties
+client/android/**/local.properties
+client/android/.idea/
+client/android/app/debug/
+client/android/app/profile/
+client/android/app/release/
+client/android/key.properties
+
+# desktop runners (генерируются `flutter create`, перекрываются platform_overrides)
+client/windows/flutter/ephemeral/
+client/linux/flutter/ephemeral/
+client/macos/Flutter/ephemeral/
+client/windows/build/
+client/linux/build/
+client/macos/build/
+
+# ── редакторы / ОС ───────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── артефакты сборки ─────────────────────────────────────────────────────────
+dist/
+*.apk
+*.aab
+*.AppImage
+*.dmg
+*.msix
+
+# ── деплой (Oracle) ──────────────────────────────────────────────────────────
+# nginx.conf рендерится из шаблона bootstrap-vm.sh и содержит ваш домен
+deploy/nginx.conf
+deploy/.env

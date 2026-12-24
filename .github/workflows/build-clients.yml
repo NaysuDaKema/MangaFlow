@@ -1,0 +1,328 @@
+name: Build clients
+
+# ЕДИНСТВЕННЫЙ workflow, который публикует GitHub Release.
+# Второй workflow на тот же тег v* создал бы гонку за один и тот же релиз,
+# поэтому сборка клиентов и публикация живут здесь, а не в отдельном release.yml.
+#
+# Что делает: гоняет ворота качества (backend + translator + client), затем
+# собирает APK (split-per-abi) и Desktop под три ОС и прикладывает всё к релизу.
+# Flutter Desktop НЕ кросс-компилируется, поэтому матрица задаёт пару
+# (runner, target), а не один универсальный job.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "URL бэкенда, зашиваемый в сборку (--dart-define). Пусто = взять переменную репозитория."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-clients-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Адрес бэкенда по умолчанию. Переопределяется:
+  #   1) переменной репозитория MANGAFLOW_API_BASE_URL (Settings → Variables);
+  #   2) ручным запуском workflow (inputs.api_base_url);
+  #   3) в самом приложении — полем настроек «Адрес бэкенда».
+  API_BASE_URL: ${{ inputs.api_base_url || vars.MANGAFLOW_API_BASE_URL || 'https://mangaflow-api.onrender.com' }}
+
+jobs:
+  # ───────────────────────── ворота качества ─────────────────────────
+  quality:
+    name: Quality gates (backend + translator + client)
+    runs-on: ubuntu-latest
+    env:
+      MANGAFLOW_ENV: test
+      MANGAFLOW_SECRET_KEY: ${{ secrets.MANGAFLOW_SECRET_KEY || 'ci-test-key' }}
+      MANGAFLOW_DATABASE_URL: sqlite+aiosqlite:///./data/release-ci.db
+      MANGAFLOW_TRANSLATOR_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements*.txt
+            translator/requirements*.txt
+
+      - name: Backend (ruff + контрактный гейт + pytest)
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+          ruff check app tests
+          # Гейт соответствия docs/CONTRACTS.md §1/§5 реальному коду (запускается один раз)
+          pytest -q tests/test_contract_parity.py
+          pytest -q --maxfail=1 --ignore=tests/test_contract_parity.py
+
+      - name: Translator (lite + pytest)
+        working-directory: translator
+        run: |
+          pip install -r requirements.txt
+          pip install pytest pytest-asyncio httpx
+          python -m compileall -q worker
+          pytest -q
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.x"
+          channel: stable
+          cache: true
+
+      - name: Bootstrap клиента
+        run: bash scripts/bootstrap_client.sh
+
+      - name: flutter analyze (ошибки — красный билд, предупреждения — аннотация)
+        working-directory: client
+        run: |
+          set -o pipefail
+          flutter analyze --no-fatal-infos > analyze.log 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/scripts/analyze_gate.py" --log analyze.log
+
+      - name: flutter test
+        working-directory: client
+        run: flutter test
+
+  # ─────────────────── golden-набор перевода (реюз) ───────────────────
+  translation-golden:
+    name: Translation golden set
+    uses: ./.github/workflows/golden.yml
+    secrets: inherit
+
+  # ──────────────────────────── сборка ────────────────────────────
+  build:
+    name: Build ${{ matrix.target }}
+    needs: [quality, translation-golden]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: apk
+          - os: windows-latest
+            target: windows
+          - os: ubuntu-latest
+            target: linux
+          - os: macos-latest
+            target: macos
+    env:
+      # Секреты передаются через env, а не подставляются в командную строку:
+      # иначе они попали бы в лог в открытом виде.
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      # Скрипты сборки превращают это в --dart-define=MANGAFLOW_API_BASE_URL=...
+      MANGAFLOW_API_BASE_URL: ${{ env.API_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Сообщить зашиваемый адрес бэкенда
+        run: echo "::notice title=API base URL::В сборку зашивается ${{ env.API_BASE_URL }}"
+
+      - name: JDK 17 (Android)
+        if: matrix.target == 'apk'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.x"
+          channel: stable
+          cache: true
+
+      # ── Android ────────────────────────────────────────────────────────────
+      - name: Bootstrap клиента (Android)
+        if: matrix.target == 'apk'
+        run: bash scripts/bootstrap_client.sh
+
+      - name: Подпись APK (key.properties из секретов, иначе debug)
+        if: matrix.target == 'apk'
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::warning title=Debug signing::ANDROID_KEYSTORE_BASE64 не задан — APK будет подписан debug-ключом. Годится только для тестов, не для распространения."
+            exit 0
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > client/android/app/mangaflow-release.jks
+          # printf, а не heredoc: гарантированно без BOM. BOM ломает java.util.Properties
+          # и сборка падает с «SigningConfig "release" is missing required property "storePassword"».
+          {
+            printf 'storePassword=%s\n' "$ANDROID_KEYSTORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+            printf 'storeFile=mangaflow-release.jks\n'
+          } > client/android/app/key.properties
+          echo "::notice::key.properties создан из секретов (в репозиторий не коммитится)"
+
+      - name: Сборка APK (split-per-abi)
+        if: matrix.target == 'apk'
+        working-directory: client
+        run: |
+          flutter build apk --release --split-per-abi \
+            --dart-define=MANGAFLOW_API_BASE_URL="$MANGAFLOW_API_BASE_URL"
+
+      - name: Публикация APK
+        if: matrix.target == 'apk'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mangaflow-apk
+          path: client/build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
+          retention-days: 60
+
+      # ── Windows ────────────────────────────────────────────────────────────
+      - name: Bootstrap клиента (Windows)
+        if: matrix.target == 'windows'
+        shell: pwsh
+        run: pwsh -File scripts/bootstrap_client.ps1
+
+      - name: Сборка Windows + zip
+        if: matrix.target == 'windows'
+        shell: pwsh
+        run: pwsh -File scripts/build_desktop.ps1 -Package
+
+      - name: Публикация Windows-сборки
+        if: matrix.target == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mangaflow-windows
+          path: dist/MangaFlow-*-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 60
+
+      # ── Linux + AppImage ──────────────────────────────────────────────────
+      - name: Системные зависимости (Linux)
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
+      - name: Bootstrap клиента (Linux)
+        if: matrix.target == 'linux'
+        run: bash scripts/bootstrap_client.sh
+
+      - name: Упаковщики AppImage (best effort)
+        if: matrix.target == 'linux'
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o "$HOME/.local/bin/linuxdeploy" \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage \
+            && chmod +x "$HOME/.local/bin/linuxdeploy" \
+            || echo "::warning title=AppImage::linuxdeploy не скачался — будет только tar.gz (см. scripts/build_desktop.sh)"
+          curl -fsSL -o "$HOME/.local/bin/appimagetool" \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage \
+            && chmod +x "$HOME/.local/bin/appimagetool" \
+            || echo "::warning title=AppImage::appimagetool не скачался — будет только tar.gz"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Сборка Linux + AppImage
+        if: matrix.target == 'linux'
+        run: bash scripts/build_desktop.sh --appimage
+
+      - name: Публикация Linux-артефактов
+        if: matrix.target == 'linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mangaflow-linux
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 60
+
+      # ── macOS + dmg ───────────────────────────────────────────────────────
+      - name: Bootstrap клиента (macOS)
+        if: matrix.target == 'macos'
+        run: bash scripts/bootstrap_client.sh
+
+      - name: Сборка macOS + dmg (ad-hoc подпись, без нотаризации)
+        if: matrix.target == 'macos'
+        run: |
+          echo "::warning title=Notarization::нотаризация не выполняется: нет Apple Developer ID в секретах. dmg подписывается ad-hoc, Gatekeeper потребует «Открыть всё равно»."
+          bash scripts/build_desktop.sh --dmg
+
+      - name: Публикация macOS-артефактов
+        if: matrix.target == 'macos'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mangaflow-macos
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 60
+
+  # ───────────────────────── публикация релиза ─────────────────────────
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Список артефактов
+        run: ls -lR dist
+
+      - name: Контрольные суммы
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Тело релиза со ссылками на скачивание
+        run: |
+          cat > release-body.md <<EOF
+          ## MangaFlow ${{ github.ref_name }}
+
+          Собрано из \`${{ github.sha }}\` автоматически.
+
+          **Адрес бэкенда, зашитый в сборку:** \`${{ env.API_BASE_URL }}\`
+          Его можно изменить в приложении: *Настройки → Сервер → Адрес бэкенда*.
+
+          ### Android
+          | Файл | Для чего |
+          |---|---|
+          | \`app-arm64-v8a-release.apk\` | почти все современные телефоны (берите этот) |
+          | \`app-armeabi-v7a-release.apk\` | старые 32-битные устройства |
+          | \`app-x86_64-release.apk\` | эмуляторы |
+
+          Установка: скачайте APK на телефон, откройте, разрешите установку из неизвестных источников.
+          Android 8.0+ (minSdk 24).
+
+          ### Desktop
+          | Файл | Платформа |
+          |---|---|
+          | \`MangaFlow-*-windows-x64.zip\` | Windows — распакуйте и запустите \`mangaflow.exe\` (нужна вся папка, не только exe) |
+          | \`MangaFlow-*.AppImage\` / \`*-linux-x64.tar.gz\` | Linux |
+          | \`MangaFlow-*.dmg\` | macOS (не нотаризовано: ПКМ → «Открыть») |
+
+          ### Проверка целостности
+          \`SHA256SUMS.txt\` приложен к релизу:
+          \`\`\`
+          sha256sum -c SHA256SUMS.txt
+          \`\`\`
+
+          > MangaFlow не поставляет ни каталога, ни контента. Источники подключает пользователь
+          > и сам несёт за них ответственность. Подробнее — \`docs/LEGAL.md\`.
+          EOF
+
+      - name: Публикация в GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/**
+          body_path: release-body.md
+          generate_release_notes: true
+          draft: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

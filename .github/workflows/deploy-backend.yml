@@ -1,0 +1,242 @@
+name: Deploy backend
+
+# Деплой backend + translator на внешнюю платформу. GitHub здесь только
+# оркестратор: он не хостит FastAPI (Pages — статика, Codespaces засыпает).
+#
+# Платформа выбирается автоматически по тому, какие секреты прописаны:
+#   * есть RENDER_DEPLOY_HOOK_BACKEND  -> Render (быстрый старт);
+#   * есть SSH_HOST + SSH_KEY          -> Oracle Always Free (рекомендуется, не засыпает).
+# Если нет ни того, ни другого — job завершается с предупреждением, а не падением:
+# так PR-сборки и форки остаются зелёными.
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "backend/**"
+      - "translator/**"
+      - "deploy/**"
+      - "docker-compose.prod.yml"
+      - ".github/workflows/deploy-backend.yml"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Куда деплоить"
+        required: true
+        default: auto
+        type: choice
+        options: [auto, render, oracle]
+
+permissions:
+  contents: read
+
+concurrency:
+  # Деплой не отменяем на полпути: прерванная миграция опаснее ожидания.
+  group: deploy-backend
+  cancel-in-progress: false
+
+env:
+  # Публичный адрес API. Используется для smoke-проверки после деплоя.
+  API_BASE_URL: ${{ vars.MANGAFLOW_API_BASE_URL || 'https://mangaflow-api.onrender.com' }}
+
+jobs:
+  # ─────────────────── определение платформы ───────────────────
+  detect:
+    name: Detect target platform
+    runs-on: ubuntu-latest
+    outputs:
+      target: ${{ steps.pick.outputs.target }}
+    steps:
+      - id: pick
+        env:
+          RENDER: ${{ secrets.RENDER_DEPLOY_HOOK_BACKEND }}
+          SSH: ${{ secrets.SSH_HOST }}
+          FORCED: ${{ inputs.target }}
+        run: |
+          forced="${FORCED:-auto}"
+          if [ "$forced" = "render" ] || { [ "$forced" = "auto" ] && [ -n "$RENDER" ]; }; then
+            echo "target=render" >> "$GITHUB_OUTPUT"
+          elif [ "$forced" = "oracle" ] || { [ "$forced" = "auto" ] && [ -n "$SSH" ]; }; then
+            echo "target=oracle" >> "$GITHUB_OUTPUT"
+          else
+            echo "target=none" >> "$GITHUB_OUTPUT"
+          fi
+        # Значения секретов здесь только сравниваются на пустоту и никогда не печатаются.
+
+  # ───────────── ворота перед деплоем ─────────────
+  verify:
+    name: Verify before deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: "Backend: линт + контрактный гейт"
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+          ruff check app tests
+          pytest -q tests/test_contract_parity.py
+      - name: "Проверка alembic-миграций (up → down → up на временной БД)"
+        working-directory: backend
+        env:
+          MANGAFLOW_DATABASE_URL: sqlite+aiosqlite:///./data/predeploy.db
+          MANGAFLOW_ALEMBIC_AUTOUPGRADE: "false"
+        run: |
+          python -m alembic upgrade head
+          python -m alembic downgrade base
+          python -m alembic upgrade head
+          echo "::notice::миграции применяются и откатываются на чистой БД"
+
+  # ─────────────────── миграции на серверной БД (опционально) ───────────────────
+  migrate:
+    name: Alembic upgrade (server database)
+    needs: [detect, verify]
+    if: needs.detect.outputs.target != 'none' && vars.MANGAFLOW_RUN_REMOTE_MIGRATIONS == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - name: alembic upgrade head
+        working-directory: backend
+        env:
+          MANGAFLOW_DATABASE_URL: ${{ secrets.MANGAFLOW_DATABASE_URL }}
+          MANGAFLOW_ALEMBIC_AUTOUPGRADE: "false"
+          MANGAFLOW_SECRET_KEY: ${{ secrets.MANGAFLOW_SECRET_KEY }}
+        run: |
+          if [ -z "$MANGAFLOW_DATABASE_URL" ]; then
+            echo "::warning title=Migrations::MANGAFLOW_DATABASE_URL не задан; пропускаю. Приложение применит миграции при старте (MANGAFLOW_ALEMBIC_AUTOUPGRADE=true)."
+            exit 0
+          fi
+          pip install -r requirements.txt
+          python -m alembic upgrade head
+          python -m alembic current
+
+  # ─────────────────────────── Render ───────────────────────────
+  deploy-render:
+    name: Deploy to Render (hooks)
+    needs: [detect, verify, migrate]
+    if: always() && needs.detect.outputs.target == 'render' && (needs.migrate.result == 'success' || needs.migrate.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Триггер деплоя backend
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_BACKEND }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::warning::RENDER_DEPLOY_HOOK_BACKEND пуст"; exit 0; fi
+          # -o /dev/null и --silent: тело ответа не печатаем (в нём бывает id сервиса)
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 -X POST -o /dev/null "$HOOK"
+          echo "::notice::backend deploy hook вызван"
+
+      - name: Триггер деплоя translator
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_TRANSLATOR }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::warning title=Translator::RENDER_DEPLOY_HOOK_TRANSLATOR пуст — воркер перевода не передеплоен"; exit 0; fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 -X POST -o /dev/null "$HOOK"
+          echo "::notice::translator deploy hook вызван"
+
+  # ─────────────────────── Oracle Always Free ───────────────────────
+  deploy-oracle:
+    name: Deploy to Oracle VM (SSH + compose)
+    needs: [detect, verify, migrate]
+    if: always() && needs.detect.outputs.target == 'oracle' && (needs.migrate.result == 'success' || needs.migrate.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: SSH и обновление контейнеров
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          APP_DIR: ${{ vars.MANGAFLOW_VM_DIR || '/opt/mangaflow' }}
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_KEY" ]; then
+            echo "::warning::SSH_HOST/SSH_KEY не заданы"; exit 0
+          fi
+          mkdir -p ~/.ssh
+          # Ключ пишем через printf в файл: он не попадает ни в лог, ни в argv.
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          # ВАЖНО: никаких секретов в этой команде. Она исполняется на VM и её
+          # аргументы видны в `ps` любому процессу на машине. Если нужны образы
+          # из приватного реестра — выполните `docker login` на VM один раз вручную.
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" -o StrictHostKeyChecking=yes \
+              "$SSH_USER@$SSH_HOST" \
+              "set -e; cd '$APP_DIR'; \
+               git fetch --all --prune; git reset --hard origin/main; \
+               docker compose -f docker-compose.prod.yml pull; \
+               docker compose -f docker-compose.prod.yml up -d --remove-orphans; \
+               docker image prune -f >/dev/null; \
+               docker compose -f docker-compose.prod.yml ps"
+          echo "::notice::контейнеры на VM обновлены"
+
+      - name: Применить миграции внутри контейнера
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT || '22' }}
+          APP_DIR: ${{ vars.MANGAFLOW_VM_DIR || '/opt/mangaflow' }}
+        run: |
+          [ -n "$SSH_HOST" ] || exit 0
+          ssh -i ~/.ssh/id_deploy -p "$SSH_PORT" -o StrictHostKeyChecking=yes \
+              "$SSH_USER@$SSH_HOST" \
+              "cd '$APP_DIR' && docker compose -f docker-compose.prod.yml exec -T backend python -m alembic upgrade head"
+
+  # ───────────────────────── smoke-проверка ─────────────────────────
+  smoke:
+    name: Smoke check (/health)
+    needs: [detect, deploy-render, deploy-oracle]
+    if: always() && needs.detect.outputs.target != 'none'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ждём /health (терпим холодный старт Render до 180 с)
+        env:
+          URL: ${{ env.API_BASE_URL }}
+        run: |
+          set -u
+          echo "Проверяю $URL/health (учитываю холодный старт: до 180 с)"
+          for i in $(seq 1 36); do
+            code=$(curl -s -o /tmp/health.json -w '%{http_code}' --max-time 25 "$URL/health" || echo 000)
+            if [ "$code" = "200" ]; then
+              echo "::notice title=Health::/health ответил 200 на попытке $i"
+              python3 -c "import json;d=json.load(open('/tmp/health.json'));print('status=',d.get('status'),'db=',d.get('database'),'translator=',(d.get('translator') or {}).get('reachable'),'sandbox=',(d.get('sandbox') or {}).get('available'))"
+              exit 0
+            fi
+            echo "попытка $i: HTTP $code — ждём 5 с"
+            sleep 5
+          done
+          echo "::error title=Health::/health не ответил 200 за 180 с. Если это Render Free — проверьте, что сервис вообще запущен."
+          exit 1
+
+      - name: Проверка /metrics и версии API
+        env:
+          URL: ${{ env.API_BASE_URL }}
+        run: |
+          curl -s --max-time 25 "$URL/api/v1/metrics" | grep -q '^mangaflow_' \
+            && echo "::notice::/metrics отдаёт метрики MangaFlow" \
+            || echo "::warning title=Metrics::/metrics не вернул метрик (возможно, закрыт токеном)"
+          curl -s -H 'X-MangaFlow-Api-Version: 2' --max-time 25 "$URL/api/v1/health" >/dev/null \
+            && echo "::notice::версия API 2 принята"
+
+      - name: Итог
+        run: |
+          echo "### Деплой завершён" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Платформа: **${{ needs.detect.outputs.target }}**" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Адрес API: \`${{ env.API_BASE_URL }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Коммит: \`${{ github.sha }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Если это Render Free — сервис засыпает через 15 минут простоя;" >> "$GITHUB_STEP_SUMMARY"
+          echo "первый запрос после сна занимает 10–30 с. Клиент это переживает (таймаут 45 с)." >> "$GITHUB_STEP_SUMMARY"

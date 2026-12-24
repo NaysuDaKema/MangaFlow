@@ -1,0 +1,7 @@
+# Local-only artifacts of the translation worker.
+#
+# The host temp directory is not always writable (sandboxed CI runners, locked
+# %TEMP%), in which case pytest creates its per-test directories in the current
+# working directory -- `translator/pytest-of-<user>/`.  Keep them out of git.
+pytest-of-*/
+pip-*/

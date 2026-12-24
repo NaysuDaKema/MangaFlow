@@ -1,0 +1,147 @@
+name: Translation golden set
+
+# Реюз-воркфлоу: вызывается из ci.yml и release.yml (jobs.<id>.uses), а также
+# запускается сам на PR, трогающих translator/**.
+on:
+  pull_request:
+    paths:
+      - "translator/**"
+      - ".github/workflows/golden.yml"
+  workflow_dispatch:
+  workflow_call:
+    # Объявлены явно: реюз-воркфлоу вызывают ci.yml и release.yml (secrets: inherit).
+    secrets:
+      YANDEX_API_KEY:
+        required: false
+      YANDEX_FOLDER_ID:
+        required: false
+      GOOGLE_API_KEY:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Имя зафиксировано в docs/ORCHESTRATION.md §4 (критерий 12): job `translation-golden`.
+  translation-golden:
+    name: Golden set (python -m worker.golden)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: translator
+    env:
+      # Секреты попадают в env, а не в командную строку: значения не печатаются в лог.
+      YANDEX_API_KEY: ${{ secrets.YANDEX_API_KEY }}
+      YANDEX_FOLDER_ID: ${{ secrets.YANDEX_FOLDER_ID }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      MANGAFLOW_MT_ENGINE: echo
+      MANGAFLOW_CACHE_DIR: ./data/ci-cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: translator/requirements*.txt
+
+      - name: Установка зависимостей (lite)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest
+
+      - name: Тесты воркера перевода
+        run: pytest -q
+
+      # ── без ключей MT: мок-прогон, пороги для echo ────────────────────────────
+      - name: "Golden без ключей MT (мок — это НЕ проверка качества перевода)"
+        if: env.YANDEX_API_KEY == ''
+        run: |
+          echo "::warning title=METRICS ON MOCK::Ключей MT нет: OCR и перевод считаются на фикстурах"
+          echo "детерминированным шумом. IoU измеряется на реальном детекторе, CER/BLEU — НЕТ."
+          echo "Это проверка конвейера и порогов, а не качества перевода."
+          python -m worker.golden \
+            --golden-dir golden \
+            --report "$RUNNER_TEMP/golden-report.json" \
+            --ocr-source mock \
+            --mt-source mock \
+            --fail-under-iou 0.70 \
+            --fail-under-cer 0.20
+
+      # ── с ключами MT: реальный провайдер в цепочке D-04 ──────────────────────
+      - name: Golden на реальном MT (Yandex)
+        if: env.YANDEX_API_KEY != ''
+        env:
+          MANGAFLOW_MT_ENGINE: yandex
+          MANGAFLOW_YANDEX_API_KEY: ${{ secrets.YANDEX_API_KEY }}
+          MANGAFLOW_YANDEX_FOLDER_ID: ${{ secrets.YANDEX_FOLDER_ID }}
+        run: |
+          # Порог BLEU консервативен и настраивается переменной репозитория
+          # GOLDEN_BLEU_MIN; откалибровать его можно только с реальными ключами.
+          python -m worker.golden \
+            --golden-dir golden \
+            --report "$RUNNER_TEMP/golden-report.json" \
+            --ocr-source mock \
+            --mt-source engine \
+            --fail-under-iou 0.70 \
+            --fail-under-cer 0.30 \
+            --fail-under-bleu "${{ vars.GOLDEN_BLEU_MIN || '0.10' }}"
+
+      - name: Diff отчёта против закоммиченного baseline
+        if: always()
+        run: |
+          python - <<'PY'
+          import difflib, json, os
+          from pathlib import Path
+
+          new = Path(os.environ["RUNNER_TEMP"]) / "golden-report.json"
+          base = Path("golden/report.json")
+          out = Path(os.environ["RUNNER_TEMP"]) / "golden-report.diff"
+          if not new.is_file():
+              out.write_text("прогон не дошёл до записи отчёта\n", encoding="utf-8")
+          elif not base.is_file():
+              out.write_text("закоммиченного golden/report.json нет\n", encoding="utf-8")
+          else:
+              diff = difflib.unified_diff(
+                  base.read_text("utf-8").splitlines(),
+                  new.read_text("utf-8").splitlines(),
+                  fromfile="a/golden/report.json (committed)",
+                  tofile="b/golden/report.json (this run)",
+                  lineterm="",
+              )
+              out.write_text("\n".join(diff) + "\n", encoding="utf-8")
+          report = json.loads(new.read_text("utf-8")) if new.is_file() else {}
+          metrics = report.get("metrics", {})
+          lines = [
+              "## Translation golden set",
+              "",
+              f"- pages: {report.get('pages')}",
+              f"- mock inputs: `{report.get('mock')}`",
+              f"- IoU: {metrics.get('iou', {}).get('value')}",
+              f"- CER: {metrics.get('cer', {}).get('value')} (mock={metrics.get('cer', {}).get('mock')})",
+              f"- BLEU: {metrics.get('bleu', {}).get('value')} (mock={metrics.get('bleu', {}).get('mock')})",
+              f"- COMET: {metrics.get('comet', {}).get('status')}",
+              f"- passed: `{report.get('passed')}`",
+              "",
+          ]
+          if report.get("mock"):
+              lines += [
+                  "> **METRICS ON MOCK.** Числа CER/BLEU получены на фикстурах с детерминированным",
+                  "> шумом. Это не измерение качества перевода.",
+                  "",
+              ]
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          summary.write_text("\n".join(lines), encoding="utf-8")
+          PY
+
+      - name: Публикация отчёта и диффа
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-report
+          path: |
+            ${{ runner.temp }}/golden-report.json
+            ${{ runner.temp }}/golden-report.diff
+          if-no-files-found: warn
+          retention-days: 30

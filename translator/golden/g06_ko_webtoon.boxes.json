@@ -1,0 +1,161 @@
+{
+  "page_id": "g06_ko_webtoon",
+  "file": "g06_ko_webtoon.png",
+  "lang": "ko",
+  "category": "ko_webtoon",
+  "background": "webtoon",
+  "width": 720,
+  "height": 1040,
+  "synthetic": true,
+  "generator": "golden/build_golden.py",
+  "blocks": [
+    {
+      "bbox": [
+        80,
+        100,
+        300,
+        130
+      ],
+      "text_bbox": [
+        101,
+        144,
+        258,
+        42
+      ],
+      "polygon": [
+        [
+          96,
+          114
+        ],
+        [
+          364,
+          114
+        ],
+        [
+          364,
+          216
+        ],
+        [
+          96,
+          216
+        ]
+      ],
+      "source_text": "이 도시는 조용해",
+      "ref_ru": "Этот город тихий",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 0
+    },
+    {
+      "bbox": [
+        390,
+        130,
+        260,
+        130
+      ],
+      "text_bbox": [
+        427,
+        170,
+        186,
+        50
+      ],
+      "polygon": [
+        [
+          406,
+          144
+        ],
+        [
+          634,
+          144
+        ],
+        [
+          634,
+          246
+        ],
+        [
+          406,
+          246
+        ]
+      ],
+      "source_text": "밤이 온다",
+      "ref_ru": "Наступает ночь",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 1
+    },
+    {
+      "bbox": [
+        100,
+        460,
+        280,
+        130
+      ],
+      "text_bbox": [
+        174,
+        500,
+        132,
+        50
+      ],
+      "polygon": [
+        [
+          116,
+          474
+        ],
+        [
+          364,
+          474
+        ],
+        [
+          364,
+          576
+        ],
+        [
+          116,
+          576
+        ]
+      ],
+      "source_text": "조심해",
+      "ref_ru": "Будь осторожен",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 2
+    },
+    {
+      "bbox": [
+        410,
+        520,
+        250,
+        130
+      ],
+      "text_bbox": [
+        462,
+        560,
+        146,
+        50
+      ],
+      "polygon": [
+        [
+          426,
+          534
+        ],
+        [
+          644,
+          534
+        ],
+        [
+          644,
+          636
+        ],
+        [
+          426,
+          636
+        ]
+      ],
+      "source_text": "곧 만나",
+      "ref_ru": "Скоро увидимся",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 3
+    }
+  ]
+}

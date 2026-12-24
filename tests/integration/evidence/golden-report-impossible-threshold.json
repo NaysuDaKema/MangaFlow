@@ -1,0 +1,520 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-12-24T13:51:52+00:00",
+  "golden_dir": "golden",
+  "mode": {
+    "ocr_source": "mock",
+    "mt_source": "mock",
+    "detector": "auto",
+    "detector_resolved": "lite",
+    "device": "cpu",
+    "inpaint": {
+      "requested": "opencv",
+      "mode": "opencv",
+      "backend": "opencv-numpy",
+      "degraded": false,
+      "warnings": [
+        "inpaint: OpenCV (cv2) is not installed -> using the numpy diffusive fill (install requirements-full.txt for cv2.inpaint/Telea)"
+      ]
+    },
+    "render": true,
+    "mock_error_rate": 0.12
+  },
+  "mock": true,
+  "pages": 12,
+  "coverage": {
+    "ja_vertical": 3,
+    "ko_webtoon": 3,
+    "zh_manhua": 2,
+    "sfx": 2,
+    "horizontal": 1,
+    "complex_background": 1
+  },
+  "coverage_required": {
+    "ja_vertical": 3,
+    "ko_webtoon": 3,
+    "zh_manhua": 2,
+    "sfx": 2,
+    "horizontal": 1,
+    "complex_background": 1
+  },
+  "coverage_ok": true,
+  "coverage_enforced": true,
+  "metrics": {
+    "iou": {
+      "value": 0.769283,
+      "status": "measured",
+      "mock": false,
+      "note": "measured on the real detector output (not mocked)",
+      "detail": {
+        "pages": 12,
+        "detector": "lite"
+      },
+      "metric": "iou"
+    },
+    "cer": {
+      "value": 0.111111,
+      "status": "measured",
+      "mock": true,
+      "note": "METRICS ON MOCK: OCR text comes from the golden fixture with 12% deterministic corruption (no OCR engine installed)",
+      "detail": {
+        "per_pair": [
+          0.0,
+          0.2222,
+          0.1667,
+          0.0,
+          0.0,
+          0.3333,
+          0.1667,
+          0.25,
+          0.0,
+          0.0,
+          0.0,
+          0.2,
+          0.0,
+          0.0,
+          0.375,
+          0.3333,
+          0.0,
+          0.1111,
+          0.1667,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.1667,
+          0.0,
+          0.2857,
+          0.25,
+          0.0,
+          0.0,
+          0.3333,
+          0.25,
+          0.0,
+          0.0,
+          0.1,
+          0.0,
+          0.4,
+          0.1667,
+          0.1667,
+          0.0
+        ],
+        "distance": 25,
+        "characters": 225
+      },
+      "metric": "cer"
+    },
+    "bleu": {
+      "value": 0.904494,
+      "status": "measured",
+      "mock": true,
+      "note": "METRICS ON MOCK: hypothesis is the reference translation with 12% deterministic token noise (no MT provider configured)",
+      "detail": {
+        "precisions": [
+          0.989,
+          0.9388,
+          0.9412,
+          1.0
+        ],
+        "orders": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "brevity_penalty": 0.9355,
+        "hypothesis_tokens": 90,
+        "reference_tokens": 96
+      },
+      "metric": "bleu"
+    },
+    "comet": {
+      "value": null,
+      "status": "skipped",
+      "mock": false,
+      "note": "COMET unavailable: torch/unbabel-comet are not installed (pip install -r requirements-full.txt, then re-run the golden CLI)",
+      "metric": "comet"
+    }
+  },
+  "thresholds": {
+    "cer_max": 0.2,
+    "iou_min": 0.999999,
+    "bleu_min": null,
+    "comet_min": null
+  },
+  "checks": [
+    {
+      "metric": "iou",
+      "value": 0.7692833333333334,
+      "threshold": 0.999999,
+      "ok": false,
+      "gated": true,
+      "direction": "min"
+    },
+    {
+      "metric": "cer",
+      "value": 0.1111111111111111,
+      "threshold": 0.2,
+      "ok": true,
+      "gated": true,
+      "direction": "max"
+    },
+    {
+      "metric": "bleu",
+      "value": 0.9044936391930334,
+      "threshold": null,
+      "ok": true,
+      "gated": false
+    },
+    {
+      "metric": "comet",
+      "value": null,
+      "threshold": null,
+      "ok": true,
+      "gated": false
+    }
+  ],
+  "passed": false,
+  "failed_checks": [
+    "iou"
+  ],
+  "elapsed_ms": 6289,
+  "per_page": [
+    {
+      "page_id": "g01_ja_vertical",
+      "lang": "ja",
+      "category": "ja_vertical",
+      "predicted": 4,
+      "reference": 4,
+      "detector": "lite",
+      "iou": {
+        "value": 0.7733,
+        "status": "measured",
+        "mock": false,
+        "detail": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "matched": 4,
+          "reference": 4,
+          "predicted": 4
+        }
+      },
+      "ocr_backend": "golden-fixture(mock)",
+      "ocr_mock": true,
+      "mt_engine": "mock",
+      "mt_mock": true,
+      "inpaint_backend": "opencv-numpy",
+      "cer": 0.125,
+      "bleu": 0.6582627504804848
+    },
+    {
+      "page_id": "g02_ja_vertical",
+      "lang": "ja",
+      "category": "ja_vertical",
+      "predicted": 4,
+      "reference": 4,
+      "detector": "lite",
+      "iou": {
+        "value": 0.7948,
+        "status": "measured",
+        "mock": false,
+        "detail": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "matched": 4,
+          "reference": 4,
+          "predicted": 4
+        }
+      },
+      "ocr_backend": "golden-fixture(mock)",
+      "ocr_mock": true,
+      "mt_engine": "mock",
+      "mt_mock": true,
+      "inpaint_backend": "opencv-numpy",
+      "cer": 0.19047619047619047,
+      "bleu": 0.8824969025845955
+    },
+    {
+      "page_id": "g03_ja_vertical",
+      "lang": "ja",
+      "category": "ja_vertical",
+      "predicted": 4,
+      "reference": 4,
+      "detector": "lite",
+      "iou": {
+        "value": 0.8144,
+        "status": "measured",
+        "mock": false,
+        "detail": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "matched": 4,
+          "reference": 4,
+          "predicted": 4
+        }
+      },
+      "ocr_backend": "golden-fixture(mock)",
+      "ocr_mock": true,
+      "mt_engine": "mock",
+      "mt_mock": true,
+      "inpaint_backend": "opencv-numpy",
+      "cer": 0.047619047619047616,
+      "bleu": 0.7514772930752859
+    },
+    {
+      "page_id": "g04_ko_webtoon",
+      "lang": "ko",
+      "category": "ko_webtoon",
+      "predicted": 4,
+      "reference": 4,
+      "detector": "lite",
+      "iou": {
+        "value": 0.7544,
+        "status": "measured",
+        "mock": false,
+        "detail": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "matched": 4,
+          "reference": 4,
+          "predicted": 4
+        }
+      },
+      "ocr_backend": "golden-fixture(mock)",
+      "ocr_mock": true,
+      "mt_engine": "mock",
+      "mt_mock": true,
+      "inpaint_backend": "opencv-numpy",
+      "cer": 0.15384615384615385,
+      "bleu": 0.8690066612216124
+    },
+    {
+      "page_id": "g05_ko_webtoon",
+      "lang": "ko",
+      "category": "ko_webtoon",
+      "predicted": 4,
+      "reference": 4,
+      "detector": "lite",
+      "iou": {
+        "value": 0.7215,
+        "status": "measured",
+        "mock": false,
+        "detail": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "matched": 4,
+          "reference": 4,
+          "predicted": 4
+        }
+      },
+      "ocr_backend": "golden-fixture(mock)",
+      "ocr_mock": true,
+      "mt_engine": "mock",
+      "mt_mock": true,
+      "inpaint_backend": "opencv-numpy",
+      "cer": 0.09090909090909091,
+      "bleu": 1.0
+    },
+    {
+      "page_id": "g06_ko_webtoon",
+      "lang": "ko",
+      "category": "ko_webtoon",
+      "predicted": 4,
+      "reference": 4,
+      "detector": "lite",
+      "iou": {
+        "value": 0.7119,
+        "status": "measured",
+        "mock": false,
+        "detail": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "matched": 4,
+          "reference": 4,
+          "predicted": 4
+        }
+      },
+      "ocr_backend": "golden-fixture(mock)",
+      "ocr_mock": true,
+      "mt_engine": "mock",
+      "mt_mock": true,
+      "inpaint_backend": "opencv-numpy",
+      "cer": 0.0,
+      "bleu": 0.7893292256448661
+    },
+    {
+      "page_id": "g07_zh_manhua",
+      "lang": "zh",
+      "category": "zh_manhua",
+      "predicted": 4,
+      "reference": 4,
+      "detector": "lite",
+      "iou": {
+        "value": 0.738,
+        "status": "measured",
+        "mock": false,
+        "detail": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "matched": 4,
+          "reference": 4,
+          "predicted": 4
+        }
+      },
+      "ocr_backend": "golden-fixture(mock)",
+      "ocr_mock": true,
+      "mt_engine": "mock",
+      "mt_mock": true,
+      "inpaint_backend": "opencv-numpy",
+      "cer": 0.05555555555555555,
+      "bleu": 1.0
+    },
+    {
+      "page_id": "g08_zh_manhua",
+      "lang": "zh",
+      "category": "zh_manhua",
+      "predicted": 4,
+      "reference": 4,
+      "detector": "lite",
+      "iou": {
+        "value": 0.7323,
+        "status": "measured",
+        "mock": false,
+        "detail": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "matched": 4,
+          "reference": 4,
+          "predicted": 4
+        }
+      },
+      "ocr_backend": "golden-fixture(mock)",
+      "ocr_mock": true,
+      "mt_engine": "mock",
+      "mt_mock": true,
+      "inpaint_backend": "opencv-numpy",
+      "cer": 0.15789473684210525,
+      "bleu": 1.0
+    },
+    {
+      "page_id": "g09_sfx_on_art",
+      "lang": "ja",
+      "category": "sfx",
+      "predicted": 2,
+      "reference": 2,
+      "detector": "lite",
+      "iou": {
+        "value": 0.8085,
+        "status": "measured",
+        "mock": false,
+        "detail": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "matched": 2,
+          "reference": 2,
+          "predicted": 2
+        }
+      },
+      "ocr_backend": "golden-fixture(mock)",
+      "ocr_mock": true,
+      "mt_engine": "mock",
+      "mt_mock": true,
+      "inpaint_backend": "opencv-numpy",
+      "cer": 0.2857142857142857,
+      "bleu": 1.0
+    },
+    {
+      "page_id": "g10_sfx_on_art",
+      "lang": "ja",
+      "category": "sfx",
+      "predicted": 2,
+      "reference": 2,
+      "detector": "lite",
+      "iou": {
+        "value": 0.8159,
+        "status": "measured",
+        "mock": false,
+        "detail": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "matched": 2,
+          "reference": 2,
+          "predicted": 2
+        }
+      },
+      "ocr_backend": "golden-fixture(mock)",
+      "ocr_mock": true,
+      "mt_engine": "mock",
+      "mt_mock": true,
+      "inpaint_backend": "opencv-numpy",
+      "cer": 0.0,
+      "bleu": 1.0
+    },
+    {
+      "page_id": "g11_ja_horizontal",
+      "lang": "ja",
+      "category": "horizontal",
+      "predicted": 3,
+      "reference": 3,
+      "detector": "lite",
+      "iou": {
+        "value": 0.8203,
+        "status": "measured",
+        "mock": false,
+        "detail": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "matched": 3,
+          "reference": 3,
+          "predicted": 3
+        }
+      },
+      "ocr_backend": "golden-fixture(mock)",
+      "ocr_mock": true,
+      "mt_engine": "mock",
+      "mt_mock": true,
+      "inpaint_backend": "opencv-numpy",
+      "cer": 0.14285714285714285,
+      "bleu": 1.0
+    },
+    {
+      "page_id": "g12_complex_background",
+      "lang": "ja",
+      "category": "complex_background",
+      "predicted": 8,
+      "reference": 3,
+      "detector": "lite",
+      "iou": {
+        "value": 0.7461,
+        "status": "measured",
+        "mock": false,
+        "detail": {
+          "precision": 0.375,
+          "recall": 1.0,
+          "matched": 3,
+          "reference": 3,
+          "predicted": 8
+        }
+      },
+      "ocr_backend": "golden-fixture(mock)",
+      "ocr_mock": true,
+      "mt_engine": "mock",
+      "mt_mock": true,
+      "inpaint_backend": "opencv-numpy",
+      "cer": 0.10526315789473684,
+      "bleu": 1.0
+    }
+  ],
+  "notes": [
+    "METRICS ON MOCK (OCR): no OCR engine installed -> CER uses the fixture text with deterministic noise",
+    "METRICS ON MOCK (MT): no configured provider -> BLEU/COMET use the reference translation with deterministic noise",
+    "IoU is measured on the real detector output; golden pages are synthetically generated"
+  ],
+  "warnings": [
+    "detector: weights bubble_yolov8n.pt not found -> using the numpy lite detector (see models/README.md to install bubble_yolov8n.pt)",
+    "inpaint: OpenCV (cv2) is not installed -> using the numpy diffusive fill (install requirements-full.txt for cv2.inpaint/Telea)"
+  ]
+}

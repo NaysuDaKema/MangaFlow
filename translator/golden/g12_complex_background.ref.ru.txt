@@ -1,0 +1,5 @@
+# g12_complex_background -- эталонный русский перевод (lang=ja, category=complex_background)
+# формат строки: <id блока><TAB><текст>
+0	Где это я
+1	Здесь есть кто-нибудь?
+2	Ответь же мне

@@ -1,0 +1,23 @@
+{
+  "apiVersion": "1.0",
+  "id": "example_wasm",
+  "name": "Example WASM Source",
+  "version": "1.0.0",
+  "author": "MangaFlow contributors",
+  "description": "Reference plugin that shows the WASM ABI. Talks only to example.org.",
+  "sourceUrl": "https://example.org",
+  "allowedDomains": ["example.org", "*.example.org"],
+  "integrityHash": "sha256:b315a248aed1cf546f517ef8c90c28620e2559cbaeadd0a3f8daa0f95f6147ec",
+  "runtime": "wasm",
+  "entry": "module.wasm",
+  "permissions": ["net", "cache", "config"],
+  "languages": ["en", "ja"],
+  "contentTypes": ["manga", "manhwa", "manhua"],
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "greeting": {"type": "string", "title": "Greeting", "default": "hi"}
+    }
+  },
+  "legalNote": "Reference stub. It only queries example.org and ships no catalog."
+}

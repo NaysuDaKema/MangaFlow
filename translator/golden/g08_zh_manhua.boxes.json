@@ -1,0 +1,161 @@
+{
+  "page_id": "g08_zh_manhua",
+  "file": "g08_zh_manhua.png",
+  "lang": "zh",
+  "category": "zh_manhua",
+  "background": "white",
+  "width": 720,
+  "height": 1040,
+  "synthetic": true,
+  "generator": "golden/build_golden.py",
+  "blocks": [
+    {
+      "bbox": [
+        80,
+        80,
+        250,
+        150
+      ],
+      "text_bbox": [
+        101,
+        135,
+        208,
+        39
+      ],
+      "polygon": [
+        [
+          96,
+          94
+        ],
+        [
+          314,
+          94
+        ],
+        [
+          314,
+          216
+        ],
+        [
+          96,
+          216
+        ]
+      ],
+      "source_text": "你叫什么名字？",
+      "ref_ru": "Как тебя зовут?",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 0
+    },
+    {
+      "bbox": [
+        370,
+        130,
+        250,
+        140
+      ],
+      "text_bbox": [
+        409,
+        174,
+        172,
+        51
+      ],
+      "polygon": [
+        [
+          386,
+          144
+        ],
+        [
+          604,
+          144
+        ],
+        [
+          604,
+          256
+        ],
+        [
+          386,
+          256
+        ]
+      ],
+      "source_text": "我叫小明",
+      "ref_ru": "Меня зовут Сяо Мин",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 1
+    },
+    {
+      "bbox": [
+        110,
+        460,
+        300,
+        150
+      ],
+      "text_bbox": [
+        134,
+        509,
+        252,
+        52
+      ],
+      "polygon": [
+        [
+          126,
+          474
+        ],
+        [
+          394,
+          474
+        ],
+        [
+          394,
+          596
+        ],
+        [
+          126,
+          596
+        ]
+      ],
+      "source_text": "很高兴认识你",
+      "ref_ru": "Очень приятно познакомиться",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 2
+    },
+    {
+      "bbox": [
+        440,
+        520,
+        210,
+        130
+      ],
+      "text_bbox": [
+        499,
+        561,
+        92,
+        48
+      ],
+      "polygon": [
+        [
+          456,
+          534
+        ],
+        [
+          634,
+          534
+        ],
+        [
+          634,
+          636
+        ],
+        [
+          456,
+          636
+        ]
+      ],
+      "source_text": "再见",
+      "ref_ru": "До свидания",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 3
+    }
+  ]
+}

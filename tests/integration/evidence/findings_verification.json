@@ -1,0 +1,173 @@
+{
+  "F1_repeated_crawl_idempotent": {
+    "passes": [
+      {
+        "pass": 1,
+        "new_titles": 3,
+        "known_titles": 3,
+        "known_chapters": 0,
+        "titles": 3,
+        "title_merges": 1,
+        "canonical_of_fakebeta_beta_1": "fakebeta:beta-1",
+        "canonical_of_fakegamma_gamma_1": "fakebeta:beta-1"
+      },
+      {
+        "pass": 2,
+        "new_titles": 0,
+        "known_titles": 3,
+        "known_chapters": 0,
+        "titles": 3,
+        "title_merges": 1,
+        "canonical_of_fakebeta_beta_1": "fakebeta:beta-1",
+        "canonical_of_fakegamma_gamma_1": "fakebeta:beta-1"
+      },
+      {
+        "pass": 3,
+        "new_titles": 0,
+        "known_titles": 3,
+        "known_chapters": 0,
+        "titles": 3,
+        "title_merges": 1,
+        "canonical_of_fakebeta_beta_1": "fakebeta:beta-1",
+        "canonical_of_fakegamma_gamma_1": "fakebeta:beta-1"
+      }
+    ],
+    "journals": [
+      {
+        "id": "mrg_7dd4f4ca5df849d9",
+        "method": "external_id",
+        "canonical_title_id": "fakebeta:beta-1",
+        "merged_title_ids": [
+          "fakegamma:gamma-1"
+        ],
+        "performed_by": "update:fakegamma",
+        "reverted": false
+      }
+    ]
+  },
+  "collected_by": "tests/integration/test_findings_verification.py",
+  "F2_plugin_enable_and_restart": {
+    "registry_ids_before_install": [
+      "fakealpha",
+      "fakebeta",
+      "localfolder",
+      "mangadex"
+    ],
+    "registry_ids_after_enable": [
+      "fakealpha",
+      "fakebeta",
+      "localfolder",
+      "mangadex",
+      "probe_evidence"
+    ],
+    "sources_endpoint_ids": [
+      "fakealpha",
+      "fakebeta",
+      "localfolder",
+      "mangadex",
+      "probe_evidence"
+    ],
+    "catalog_before_restart": {
+      "items": [
+        {
+          "id": "probe_evidence:probe-1",
+          "source_id": "probe_evidence",
+          "source_name": "Fixture plugin probe_evidence",
+          "title": "Probe",
+          "alt_titles": [],
+          "cover_url": null,
+          "cover_proxy_url": null,
+          "type": "manga",
+          "status": "unknown",
+          "year": null,
+          "original_language": null,
+          "rating": null,
+          "genres": [],
+          "chapters_count": null,
+          "description": null,
+          "is_favorite": false,
+          "translation_status": "none",
+          "updated_at": null,
+          "source_ids": [
+            "probe_evidence"
+          ],
+          "primary_source_id": "probe_evidence",
+          "is_subscribed": false,
+          "unread_chapters": 0,
+          "last_chapter_at": null,
+          "dedup": null
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "page_size": 24,
+      "has_more": false
+    },
+    "registry_ids_after_restart": [
+      "localfolder",
+      "mangadex",
+      "probe_evidence"
+    ],
+    "catalog_after_restart": {
+      "items": [
+        {
+          "id": "probe_evidence:probe-1",
+          "source_id": "probe_evidence",
+          "source_name": "Fixture plugin probe_evidence",
+          "title": "Probe",
+          "alt_titles": [],
+          "cover_url": null,
+          "cover_proxy_url": null,
+          "type": "manga",
+          "status": "unknown",
+          "year": null,
+          "original_language": null,
+          "rating": null,
+          "genres": [],
+          "chapters_count": null,
+          "description": null,
+          "is_favorite": false,
+          "translation_status": "none",
+          "updated_at": null,
+          "source_ids": [
+            "probe_evidence"
+          ],
+          "primary_source_id": "probe_evidence",
+          "is_subscribed": false,
+          "unread_chapters": 0,
+          "last_chapter_at": null,
+          "dedup": null
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "page_size": 24,
+      "has_more": false
+    },
+    "database_url": "sqlite+aiosqlite:///C:/Users/Zerge/OneDrive/Documents/deepseek-harness/default-workspace/mangaflow/backend/pytest-of-Zerge/pytest-1/test_plugin_enable_makes_it_se0/app0.db",
+    "plugins_dir": "C:\\Users\\Zerge\\OneDrive\\Documents\\deepseek-harness\\default-workspace\\mangaflow\\backend\\pytest-of-Zerge\\pytest-1\\test_plugin_enable_makes_it_se0\\plugins0"
+  },
+  "plugin_lifecycle_timings_ms": {
+    "install": 9.2,
+    "enable": 18.6,
+    "reload": 7.0,
+    "catalog": 32753.3
+  },
+  "F8_first_plugin_call_blocks_and_loses_the_audit_entry": {
+    "first_catalog_status": 200,
+    "first_catalog_ms": 32671.1,
+    "repeat_catalog_ms": 8.5,
+    "audit_methods_after_first_call": [
+      "health",
+      "enable",
+      "install"
+    ],
+    "audit_methods_after_repeat_call": [
+      "search",
+      "health",
+      "enable",
+      "install"
+    ],
+    "first_call_journalled": false
+  }
+}

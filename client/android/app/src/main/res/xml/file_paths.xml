@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paths the MangaFlow FileProvider may hand out as content:// URIs. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-files-path
+        name="external_downloads"
+        path="downloads/"/>
+    <files-path
+        name="internal_downloads"
+        path="downloads/"/>
+    <cache-path
+        name="cache"
+        path="."/>
+    <external-cache-path
+        name="external_cache"
+        path="."/>
+</paths>

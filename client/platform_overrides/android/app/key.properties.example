@@ -1,0 +1,17 @@
+# Release keystore configuration for MangaFlow.
+#
+# 1. Generate the keystore (run from the repository root):
+#      pwsh scripts/gen_keystore.ps1
+# 2. Copy this file to `client/android/app/key.properties` and replace the
+#    CHANGE_ME values with the real passwords. `storeFile` is resolved
+#    relative to `client/android/app/`.
+#
+# NEVER commit key.properties or the .jks keystore itself to version control.
+# Keep an offline backup: losing the keystore means losing the ability to
+# update an already published app, because the store will reject updates that
+# are signed with a different key.
+
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=mangaflow
+storeFile=mangaflow-release.jks

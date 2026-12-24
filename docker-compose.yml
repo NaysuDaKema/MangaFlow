@@ -1,0 +1,134 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# MangaFlow — docker compose
+#
+#   docker compose up --build                 # backend + translator + postgres
+#   docker compose --profile mt up --build    # + LibreTranslate (self-hosted MT)
+#   docker compose --profile full-translator up --build   # YOLO + OCR (~6 GB image)
+#
+# Клиент с телефона: http://<IP хоста>:8000
+# Для локальных источников (local_folder) выставьте
+# MANGAFLOW_ALLOW_PRIVATE_IMAGE_HOSTS=true — иначе прокси изображений отвергнет
+# приватные адреса (это защита от SSRF, она включена осознанно).
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: mangaflow
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    <<: *restart
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mangaflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mangaflow}
+      POSTGRES_DB: ${POSTGRES_DB:-mangaflow}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mangaflow} -d ${POSTGRES_DB:-mangaflow}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    <<: *restart
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      MANGAFLOW_ENV: ${MANGAFLOW_ENV:-prod}
+      MANGAFLOW_HOST: 0.0.0.0
+      MANGAFLOW_PORT: "8000"
+      MANGAFLOW_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-mangaflow}:${POSTGRES_PASSWORD:-mangaflow}@postgres:5432/${POSTGRES_DB:-mangaflow}
+      MANGAFLOW_SECRET_KEY: ${MANGAFLOW_SECRET_KEY:?set MANGAFLOW_SECRET_KEY in .env}
+      MANGAFLOW_CORS_ORIGINS: ${MANGAFLOW_CORS_ORIGINS:-*}
+      MANGAFLOW_TRANSLATOR_URL: http://translator:8100
+      MANGAFLOW_TRANSLATOR_ENABLED: "true"
+      MANGAFLOW_CACHE_DIR: /data/cache
+      MANGAFLOW_RATE_LIMIT_PER_MINUTE: ${MANGAFLOW_RATE_LIMIT_PER_MINUTE:-120}
+      MANGAFLOW_SOURCES: ${MANGAFLOW_SOURCES:-mangadex,localfolder}
+      MANGAFLOW_LOCAL_FOLDER_PATH: /library
+      MANGAFLOW_ALLOW_PRIVATE_IMAGE_HOSTS: ${MANGAFLOW_ALLOW_PRIVATE_IMAGE_HOSTS:-false}
+      MANGAFLOW_LOG_LEVEL: ${MANGAFLOW_LOG_LEVEL:-INFO}
+    volumes:
+      - backend-cache:/data/cache
+      # ваши собственные файлы для адаптера local_folder — только чтение
+      - ${MANGAFLOW_LIBRARY_DIR:-./library}:/library:ro
+      # пользовательские плагины источников
+      - ./backend/app/sources/plugins:/app/app/sources/plugins:ro
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3).status==200 else 1)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  translator:
+    build:
+      context: ./translator
+      dockerfile: Dockerfile
+      args:
+        # true => образ с torch + ultralytics + manga-ocr + paddleocr (~6 GB)
+        INSTALL_FULL: ${TRANSLATOR_FULL:-false}
+    <<: *restart
+    environment:
+      MANGAFLOW_WORKER_HOST: 0.0.0.0
+      MANGAFLOW_WORKER_PORT: "8100"
+      MANGAFLOW_DEVICE: ${TRANSLATOR_DEVICE:-cpu}
+      MANGAFLOW_DETECTOR_WEIGHTS: /app/models/bubble_yolov8n.pt
+      MANGAFLOW_FONT_PATH: /app/fonts/NotoSans-Regular.ttf
+      MANGAFLOW_MT_ENGINE: ${MANGAFLOW_MT_ENGINE:-echo}
+      MANGAFLOW_YANDEX_API_KEY: ${MANGAFLOW_YANDEX_API_KEY:-}
+      MANGAFLOW_YANDEX_FOLDER_ID: ${MANGAFLOW_YANDEX_FOLDER_ID:-}
+      MANGAFLOW_GOOGLE_API_KEY: ${MANGAFLOW_GOOGLE_API_KEY:-}
+      MANGAFLOW_LIBRETRANSLATE_URL: ${MANGAFLOW_LIBRETRANSLATE_URL:-http://libretranslate:5000}
+      MANGAFLOW_OLLAMA_URL: ${MANGAFLOW_OLLAMA_URL:-http://host.docker.internal:11434}
+      MANGAFLOW_OLLAMA_MODEL: ${MANGAFLOW_OLLAMA_MODEL:-qwen2.5:7b-instruct}
+      MANGAFLOW_CACHE_DIR: /data/cache
+      MANGAFLOW_LOG_LEVEL: ${MANGAFLOW_LOG_LEVEL:-INFO}
+    volumes:
+      - translator-cache:/data/cache
+      - ./translator/models:/app/models:ro
+      - ./translator/fonts:/app/fonts:ro
+    ports:
+      - "${TRANSLATOR_PORT:-8100}:8100"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=3).status==200 else 1)\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # Профиль mt: полностью локальный машинный перевод, без внешних API
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    profiles: ["mt"]
+    <<: *restart
+    environment:
+      LT_LOAD_ONLY: ${LT_LOAD_ONLY:-en,ru,ja,ko,zh}
+      LT_DISABLE_WEB_UI: "false"
+    volumes:
+      - lt-models:/home/libretranslate/.local
+    ports:
+      - "${LIBRETRANSLATE_PORT:-5000}:5000"
+    healthcheck:
+      test: ["CMD-SHELL", "./venv/bin/python scripts/healthcheck.py || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+volumes:
+  pgdata:
+  backend-cache:
+  translator-cache:
+  lt-models:

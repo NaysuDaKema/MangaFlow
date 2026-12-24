@@ -1,0 +1,110 @@
+{
+  "generator": "golden/build_golden.py",
+  "synthetic": true,
+  "page_size": [
+    720,
+    1040
+  ],
+  "pages": [
+    {
+      "page_id": "g01_ja_vertical",
+      "file": "g01_ja_vertical.png",
+      "lang": "ja",
+      "category": "ja_vertical",
+      "blocks": 4
+    },
+    {
+      "page_id": "g02_ja_vertical",
+      "file": "g02_ja_vertical.png",
+      "lang": "ja",
+      "category": "ja_vertical",
+      "blocks": 4
+    },
+    {
+      "page_id": "g03_ja_vertical",
+      "file": "g03_ja_vertical.png",
+      "lang": "ja",
+      "category": "ja_vertical",
+      "blocks": 4
+    },
+    {
+      "page_id": "g04_ko_webtoon",
+      "file": "g04_ko_webtoon.png",
+      "lang": "ko",
+      "category": "ko_webtoon",
+      "blocks": 4
+    },
+    {
+      "page_id": "g05_ko_webtoon",
+      "file": "g05_ko_webtoon.png",
+      "lang": "ko",
+      "category": "ko_webtoon",
+      "blocks": 4
+    },
+    {
+      "page_id": "g06_ko_webtoon",
+      "file": "g06_ko_webtoon.png",
+      "lang": "ko",
+      "category": "ko_webtoon",
+      "blocks": 4
+    },
+    {
+      "page_id": "g07_zh_manhua",
+      "file": "g07_zh_manhua.png",
+      "lang": "zh",
+      "category": "zh_manhua",
+      "blocks": 4
+    },
+    {
+      "page_id": "g08_zh_manhua",
+      "file": "g08_zh_manhua.png",
+      "lang": "zh",
+      "category": "zh_manhua",
+      "blocks": 4
+    },
+    {
+      "page_id": "g09_sfx_on_art",
+      "file": "g09_sfx_on_art.png",
+      "lang": "ja",
+      "category": "sfx",
+      "blocks": 2
+    },
+    {
+      "page_id": "g10_sfx_on_art",
+      "file": "g10_sfx_on_art.png",
+      "lang": "ja",
+      "category": "sfx",
+      "blocks": 2
+    },
+    {
+      "page_id": "g11_ja_horizontal",
+      "file": "g11_ja_horizontal.png",
+      "lang": "ja",
+      "category": "horizontal",
+      "blocks": 3
+    },
+    {
+      "page_id": "g12_complex_background",
+      "file": "g12_complex_background.png",
+      "lang": "ja",
+      "category": "complex_background",
+      "blocks": 3
+    }
+  ],
+  "coverage": {
+    "ja_vertical": 3,
+    "ko_webtoon": 3,
+    "zh_manhua": 2,
+    "sfx": 2,
+    "horizontal": 1,
+    "complex_background": 1
+  },
+  "required_coverage": {
+    "ja_vertical": 3,
+    "ko_webtoon": 3,
+    "zh_manhua": 2,
+    "sfx": 2,
+    "horizontal": 1,
+    "complex_background": 1
+  }
+}

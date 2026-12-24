@@ -1,0 +1,39 @@
+--- a/report.json (committed)
++++ b/golden-report.json (this run)
+@@ -1,7 +1,7 @@
+ {
+   "version": "1.0.0",
+-  "generated_at": "2026-12-24T11:13:05+00:00",
+-  "golden_dir": "C:\\Users\\Zerge\\OneDrive\\Documents\\deepseek-harness\\default-workspace\\mangaflow\\translator\\golden",
++  "generated_at": "2026-12-24T13:51:45+00:00",
++  "golden_dir": "golden",
+   "mode": {
+     "ocr_source": "mock",
+     "mt_source": "mock",
+@@ -140,7 +140,7 @@
+     }
+   },
+   "thresholds": {
+-    "cer_max": 0.15,
++    "cer_max": 0.2,
+     "iou_min": 0.7,
+     "bleu_min": null,
+     "comet_min": null
+@@ -157,7 +157,7 @@
+     {
+       "metric": "cer",
+       "value": 0.1111111111111111,
+-      "threshold": 0.15,
++      "threshold": 0.2,
+       "ok": true,
+       "gated": true,
+       "direction": "max"
+@@ -179,7 +179,7 @@
+   ],
+   "passed": true,
+   "failed_checks": [],
+-  "elapsed_ms": 6277,
++  "elapsed_ms": 6306,
+   "per_page": [
+     {
+       "page_id": "g01_ja_vertical",

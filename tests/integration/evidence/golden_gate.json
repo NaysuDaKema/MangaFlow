@@ -1,0 +1,71 @@
+{
+  "interpreter": "C:\\Users\\Zerge\\OneDrive\\Documents\\deepseek-harness\\default-workspace\\mangaflow\\translator\\.venv-verify\\Scripts\\python.exe",
+  "pass_case": {
+    "exit_code": 0,
+    "expected_exit_code": 0,
+    "ok": true,
+    "thresholds": {
+      "iou_min": 0.7,
+      "cer_max": 0.2
+    },
+    "summary": {
+      "pages": 12,
+      "mock": true,
+      "passed": true,
+      "thresholds": {
+        "cer_max": 0.2,
+        "iou_min": 0.7,
+        "bleu_min": null,
+        "comet_min": null
+      },
+      "failed_checks": [],
+      "iou": 0.769283,
+      "cer": 0.111111,
+      "bleu": 0.904494,
+      "cer_mock": true,
+      "bleu_mock": true,
+      "coverage_ok": true,
+      "notes": [
+        "METRICS ON MOCK (OCR): no OCR engine installed -> CER uses the fixture text with deterministic noise",
+        "METRICS ON MOCK (MT): no configured provider -> BLEU/COMET use the reference translation with deterministic noise",
+        "IoU is measured on the real detector output; golden pages are synthetically generated"
+      ]
+    }
+  },
+  "negative_control": {
+    "exit_code": 1,
+    "expected_exit_code": 1,
+    "ok": true,
+    "thresholds": {
+      "iou_min": 0.999999,
+      "cer_max": 0.2
+    },
+    "summary": {
+      "pages": 12,
+      "mock": true,
+      "passed": false,
+      "thresholds": {
+        "cer_max": 0.2,
+        "iou_min": 0.999999,
+        "bleu_min": null,
+        "comet_min": null
+      },
+      "failed_checks": [
+        "iou"
+      ],
+      "iou": 0.769283,
+      "cer": 0.111111,
+      "bleu": 0.904494,
+      "cer_mock": true,
+      "bleu_mock": true,
+      "coverage_ok": true,
+      "notes": [
+        "METRICS ON MOCK (OCR): no OCR engine installed -> CER uses the fixture text with deterministic noise",
+        "METRICS ON MOCK (MT): no configured provider -> BLEU/COMET use the reference translation with deterministic noise",
+        "IoU is measured on the real detector output; golden pages are synthetically generated"
+      ]
+    }
+  },
+  "baseline_diff_written": true,
+  "honesty": "The report has mock=true: OCR/MT numbers come from deterministic fixture noise, not from a translation provider. They are not a translation-quality measurement."
+}

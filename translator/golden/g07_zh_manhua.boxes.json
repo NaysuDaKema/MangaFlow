@@ -1,0 +1,161 @@
+{
+  "page_id": "g07_zh_manhua",
+  "file": "g07_zh_manhua.png",
+  "lang": "zh",
+  "category": "zh_manhua",
+  "background": "white",
+  "width": 720,
+  "height": 1040,
+  "synthetic": true,
+  "generator": "golden/build_golden.py",
+  "blocks": [
+    {
+      "bbox": [
+        70,
+        90,
+        230,
+        140
+      ],
+      "text_bbox": [
+        119,
+        135,
+        132,
+        50
+      ],
+      "polygon": [
+        [
+          86,
+          104
+        ],
+        [
+          284,
+          104
+        ],
+        [
+          284,
+          216
+        ],
+        [
+          86,
+          216
+        ]
+      ],
+      "source_text": "早上好",
+      "ref_ru": "Доброе утро",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 0
+    },
+    {
+      "bbox": [
+        350,
+        120,
+        300,
+        150
+      ],
+      "text_bbox": [
+        374,
+        169,
+        252,
+        51
+      ],
+      "polygon": [
+        [
+          366,
+          134
+        ],
+        [
+          634,
+          134
+        ],
+        [
+          634,
+          256
+        ],
+        [
+          366,
+          256
+        ]
+      ],
+      "source_text": "今天天气很好",
+      "ref_ru": "Сегодня отличная погода",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 1
+    },
+    {
+      "bbox": [
+        90,
+        440,
+        300,
+        150
+      ],
+      "text_bbox": [
+        114,
+        489,
+        252,
+        51
+      ],
+      "polygon": [
+        [
+          106,
+          454
+        ],
+        [
+          374,
+          454
+        ],
+        [
+          374,
+          576
+        ],
+        [
+          106,
+          576
+        ]
+      ],
+      "source_text": "我们去学校吧",
+      "ref_ru": "Пойдём в школу",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 2
+    },
+    {
+      "bbox": [
+        420,
+        490,
+        230,
+        140
+      ],
+      "text_bbox": [
+        469,
+        534,
+        132,
+        52
+      ],
+      "polygon": [
+        [
+          436,
+          504
+        ],
+        [
+          634,
+          504
+        ],
+        [
+          634,
+          616
+        ],
+        [
+          436,
+          616
+        ]
+      ],
+      "source_text": "等一下",
+      "ref_ru": "Подожди немного",
+      "kind": "bubble",
+      "style": "horizontal",
+      "id": 3
+    }
+  ]
+}

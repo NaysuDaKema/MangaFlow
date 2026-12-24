@@ -1,0 +1,124 @@
+{
+  "page_id": "g12_complex_background",
+  "file": "g12_complex_background.png",
+  "lang": "ja",
+  "category": "complex_background",
+  "background": "complex",
+  "width": 720,
+  "height": 1040,
+  "synthetic": true,
+  "generator": "golden/build_golden.py",
+  "blocks": [
+    {
+      "bbox": [
+        70,
+        120,
+        280,
+        300
+      ],
+      "text_bbox": [
+        80,
+        135,
+        76,
+        270
+      ],
+      "polygon": [
+        [
+          86,
+          134
+        ],
+        [
+          334,
+          134
+        ],
+        [
+          334,
+          406
+        ],
+        [
+          86,
+          406
+        ]
+      ],
+      "source_text": "ここはどこだ",
+      "ref_ru": "Где это я",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 0
+    },
+    {
+      "bbox": [
+        390,
+        180,
+        270,
+        290
+      ],
+      "text_bbox": [
+        400,
+        190,
+        76,
+        270
+      ],
+      "polygon": [
+        [
+          406,
+          194
+        ],
+        [
+          644,
+          194
+        ],
+        [
+          644,
+          456
+        ],
+        [
+          406,
+          456
+        ]
+      ],
+      "source_text": "誰かいるのか",
+      "ref_ru": "Здесь есть кто-нибудь?",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 1
+    },
+    {
+      "bbox": [
+        110,
+        620,
+        320,
+        300
+      ],
+      "text_bbox": [
+        120,
+        635,
+        98,
+        270
+      ],
+      "polygon": [
+        [
+          126,
+          634
+        ],
+        [
+          414,
+          634
+        ],
+        [
+          414,
+          906
+        ],
+        [
+          126,
+          906
+        ]
+      ],
+      "source_text": "返事をしてくれ",
+      "ref_ru": "Ответь же мне",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 2
+    }
+  ]
+}

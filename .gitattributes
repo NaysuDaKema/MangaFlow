@@ -1,0 +1,58 @@
+# Нормализация переводов строк.
+#
+# Зачем это нужно именно здесь:
+#   * репозиторий собирается на Windows, а CI гоняет .sh на Linux. Если в
+#     shell-скрипт попадёт CRLF, shebang станет «#!/usr/bin/env bash\r» и
+#     bash упадёт с «bad interpreter: No such file or directory» — причём
+#     только в CI, локально всё будет работать.
+#   * .ps1, наоборот, должны остаться CRLF (так их ожидает Windows PowerShell,
+#     а BOM, который тоже нужен для кириллицы, git не трогает — это часть файла).
+#
+# `text=auto` заставляет git хранить в репозитории LF и конвертировать при
+# checkout по правилам ниже.
+* text=auto
+
+# Shell-скрипты обязаны быть LF в репозитории.
+*.sh   text eol=lf
+*.bash text eol=lf
+
+# PowerShell — CRLF (BOM сохраняется, он не является частью строк).
+*.ps1  text eol=crlf
+*.psm1 text eol=crlf
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+# Конфиги и код — LF.
+*.py    text eol=lf
+*.dart  text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.json  text eol=lf
+*.arb   text eol=lf
+*.md    text eol=lf
+*.toml  text eol=lf
+*.kts   text eol=lf
+*.gradle text eol=lf
+Dockerfile text eol=lf
+
+# Двоичные — без конвертации.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.gif  binary
+*.ico  binary
+*.ttf  binary
+*.otf  binary
+*.wasm binary
+*.wat  text eol=lf
+*.zip  binary
+*.apk  binary
+*.aab  binary
+*.jks  binary
+*.keystore binary
+*.dmg  binary
+
+# Пометить сгенерированное для linguist (меньше шума в статистике репозитория).
+client/lib/l10n/generated/* linguist-generated=true
+translator/golden/*.png          linguist-generated=true

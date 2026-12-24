@@ -1,0 +1,4 @@
+﻿Signer #1 certificate DN: CN=MangaFlow, OU=Self-hosted, O=MangaFlow, C=RU
+Signer #1 certificate SHA-256 digest: 714788d21e012d725a2d3c6d5cf08cf871980e17bf3eacbabc1b991f00fde639
+Signer #1 certificate SHA-1 digest: 1d461803df7886cd384b3ab527638472c9830c5b
+Signer #1 certificate MD5 digest: 02550829ac5e8b9351c9d500e3845930

@@ -1,0 +1,118 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# MangaFlow — Render Blueprint (Infrastructure as Code).
+#
+#   Render Dashboard → New → Blueprint → выбрать этот репозиторий.
+#   Render прочитает render.yaml и создаст сервисы сам.
+#
+# ЧТО ЗДЕСЬ ЕСТЬ И ЧЕГО НЕТ — это важно понимать до деплоя:
+#
+#   * `plan: free` для web-сервисов: 512 МБ RAM, 0.1 CPU, сервис ЗАСЫПАЕТ
+#     через 15 минут простоя. Первый запрос после сна — 10–30 с.
+#   * Background Worker на бесплатном тарифе НЕДОСТУПЕН (только платно).
+#     Поэтому update worker работает ВНУТРИ процесса web-сервиса
+#     (MANGAFLOW_UPDATE_ENABLED=true) и дополнительно дёргается из GitHub Actions
+#     (.github/workflows/scheduled-refresh.yml), потому что во сне планировщик
+#     не тикает.
+#   * Воркер перевода на free-тарифе живёт в LITE-режиме: 512 МБ не хватит
+#     на torch + YOLO + OCR. Контейнер собран с INSTALL_FULL=false.
+#     Для качественного перевода используйте Oracle Always Free
+#     (docs/CLOUD_DEPLOY.md, вариант B) — там 4 ядра и 24 ГБ.
+#   * База: Render PostgreSQL free. Ограничения бесплатного тарифа Render
+#     меняются — проверьте актуальные в панели и держите свежий дамп
+#     (docs/CLOUD_DEPLOY.md §7 «Экспорт данных»).
+# ─────────────────────────────────────────────────────────────────────────────
+
+databases:
+  - name: mangaflow-db
+    databaseName: mangaflow
+    user: mangaflow
+    plan: free
+    postgresMajorVersion: "16"
+
+services:
+  # ── Backend: FastAPI + update worker (in-process) + plugin host ────────────
+  - type: web
+    name: mangaflow-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    # Ветка, изменения в которой перезапускают сервис.
+    branch: main
+    envVars:
+      - key: MANGAFLOW_ENV
+        value: prod
+      - key: MANGAFLOW_DATABASE_URL
+        fromDatabase:
+          name: mangaflow-db
+          property: connectionString
+      - key: MANGAFLOW_SECRET_KEY
+        generateValue: true
+      - key: MANGAFLOW_LOG_LEVEL
+        value: INFO
+      - key: MANGAFLOW_SOURCES
+        value: mangadex,localfolder
+      - key: MANGAFLOW_RATE_LIMIT_PER_MINUTE
+        value: "120"
+      # Публичный URL виден всем — прокси на приватные адреса закрыт.
+      - key: MANGAFLOW_ALLOW_PRIVATE_IMAGE_HOSTS
+        value: "false"
+      # Миграции применяются при старте (см. backend/app/db/session.py).
+      - key: MANGAFLOW_ALEMBIC_AUTOUPGRADE
+        value: "true"
+      # Update worker внутри процесса, иначе на free-тарифе его негде запустить.
+      - key: MANGAFLOW_UPDATE_ENABLED
+        value: "true"
+      - key: MANGAFLOW_UPDATE_INTERVAL_MINUTES
+        value: "60"
+      - key: MANGAFLOW_TRANSLATOR_ENABLED
+        value: "true"
+      - key: MANGAFLOW_TRANSLATOR_URL
+        # Render подставляет внутренний адрес сервиса; имя = имя сервиса ниже.
+        value: http://mangaflow-translator:8100
+      # Секреты, которые Render НЕ генерирует: задать в панели вручную
+      # (sync: false означает «значение вводит человек, в репозитории его нет»).
+      - key: MANGAFLOW_YANDEX_API_KEY
+        sync: false
+      - key: MANGAFLOW_YANDEX_FOLDER_ID
+        sync: false
+      - key: MANGAFLOW_GOOGLE_API_KEY
+        sync: false
+      - key: MANGAFLOW_METRICS_TOKEN
+        generateValue: true
+
+  # ── Translator: LITE-режим (512 МБ не хватает на ML) ───────────────────────
+  - type: web
+    name: mangaflow-translator
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: translator
+    dockerfilePath: ./Dockerfile
+    dockerBuildArgs:
+      INSTALL_FULL: "false"
+    healthCheckPath: /health
+    autoDeploy: true
+    branch: main
+    envVars:
+      - key: MANGAFLOW_DEVICE
+        value: cpu
+      - key: MANGAFLOW_MT_ENGINE
+        # echo = офлайн-пасс: перевод не выполняется, но контур работает.
+        # Поставьте yandex/google и задайте ключи для настоящего перевода.
+        value: echo
+      - key: MANGAFLOW_MT_CHAIN
+        value: yandex,google,libre,ollama
+      - key: MANGAFLOW_INPAINT_MODE
+        value: opencv
+      - key: MANGAFLOW_LOG_LEVEL
+        value: INFO
+      - key: MANGAFLOW_YANDEX_API_KEY
+        sync: false
+      - key: MANGAFLOW_YANDEX_FOLDER_ID
+        sync: false
+      - key: MANGAFLOW_GOOGLE_API_KEY
+        sync: false

@@ -1,0 +1,161 @@
+{
+  "page_id": "g01_ja_vertical",
+  "file": "g01_ja_vertical.png",
+  "lang": "ja",
+  "category": "ja_vertical",
+  "background": "white",
+  "width": 720,
+  "height": 1040,
+  "synthetic": true,
+  "generator": "golden/build_golden.py",
+  "blocks": [
+    {
+      "bbox": [
+        70,
+        80,
+        210,
+        300
+      ],
+      "text_bbox": [
+        80,
+        95,
+        55,
+        270
+      ],
+      "polygon": [
+        [
+          86,
+          94
+        ],
+        [
+          264,
+          94
+        ],
+        [
+          264,
+          366
+        ],
+        [
+          86,
+          366
+        ]
+      ],
+      "source_text": "おはよう",
+      "ref_ru": "Доброе утро",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 0
+    },
+    {
+      "bbox": [
+        330,
+        90,
+        300,
+        340
+      ],
+      "text_bbox": [
+        340,
+        103,
+        140,
+        313
+      ],
+      "polygon": [
+        [
+          346,
+          104
+        ],
+        [
+          614,
+          104
+        ],
+        [
+          614,
+          416
+        ],
+        [
+          346,
+          416
+        ]
+      ],
+      "source_text": "今日はいい天気だね",
+      "ref_ru": "Сегодня хорошая погода, да?",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 1
+    },
+    {
+      "bbox": [
+        80,
+        470,
+        260,
+        300
+      ],
+      "text_bbox": [
+        90,
+        485,
+        76,
+        270
+      ],
+      "polygon": [
+        [
+          96,
+          484
+        ],
+        [
+          324,
+          484
+        ],
+        [
+          324,
+          756
+        ],
+        [
+          96,
+          756
+        ]
+      ],
+      "source_text": "学校に行こう",
+      "ref_ru": "Пойдём в школу",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 2
+    },
+    {
+      "bbox": [
+        400,
+        520,
+        250,
+        260
+      ],
+      "text_bbox": [
+        410,
+        536,
+        55,
+        227
+      ],
+      "polygon": [
+        [
+          416,
+          534
+        ],
+        [
+          634,
+          534
+        ],
+        [
+          634,
+          766
+        ],
+        [
+          416,
+          766
+        ]
+      ],
+      "source_text": "またあとで",
+      "ref_ru": "Ещё увидимся",
+      "kind": "bubble",
+      "style": "vertical",
+      "id": 3
+    }
+  ]
+}
