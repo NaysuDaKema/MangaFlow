@@ -27,7 +27,7 @@ jobs:
     name: gitleaks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Нужна вся история: проверяем не только диф последнего пуша.
           fetch-depth: 0
