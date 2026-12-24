@@ -103,6 +103,10 @@ jobs:
     name: Build ${{ matrix.target }}
     needs: [quality, translation-golden]
     runs-on: ${{ matrix.os }}
+    # macOS-сборка не должна блокировать релиз: на этом аккаунте macOS-раннер
+    # не выделяется (job висит в очереди ~15 минут и отменяется), из-за чего
+    # без этого флага не публиковались бы уже собранные APK, Windows и Linux.
+    continue-on-error: ${{ matrix.target == 'macos' }}
     strategy:
       fail-fast: false
       matrix:
@@ -272,6 +276,10 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: build
+    # Публикуем всё, что собралось. `continue-on-error` на macOS делает
+    # needs.build.result = success/failure только по «настоящим» сборкам,
+    # а отменённый по очереди job не должен отменять релиз целиком.
+    if: always() && needs.build.result != 'failure'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
