@@ -11,7 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 #: ``backend/`` directory (the directory that contains ``app/``).
@@ -76,6 +76,24 @@ class Settings(BaseSettings):
     translator_health_timeout: float = 3.0
     translator_retries: int = 2
     translator_batch_concurrency: int = 4
+
+    @field_validator("translator_url")
+    @classmethod
+    def _normalise_translator_url(cls, value: str) -> str:
+        """Дописать схему, если её нет.
+
+        На Render адрес воркера приходит из ``fromService: property: hostport``
+        и выглядит как ``mangaflow-translator:10000`` — без схемы. httpx такой
+        URL не примет («unknown url type»), поэтому нормализуем здесь, а не
+        требуем от пользователя писать схему вручную в Blueprint, где
+        интерполяция переменных не поддерживается.
+        """
+        value = (value or "").strip().rstrip("/")
+        if not value:
+            return value
+        if "://" not in value:
+            return f"http://{value}"
+        return value
 
     # --- caches ----------------------------------------------------------
     cache_dir: str = "./data/cache"

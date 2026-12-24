@@ -39,7 +39,8 @@ services:
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/v1/health
-    autoDeploy: true
+    # autoDeployTrigger заменяет устаревшее autoDeploy: true.
+    autoDeployTrigger: commit
     # Ветка, изменения в которой перезапускают сервис.
     branch: main
     envVars:
@@ -71,8 +72,15 @@ services:
       - key: MANGAFLOW_TRANSLATOR_ENABLED
         value: "true"
       - key: MANGAFLOW_TRANSLATOR_URL
-        # Render подставляет внутренний адрес сервиса; имя = имя сервиса ниже.
-        value: http://mangaflow-translator:8100
+        # hostport даёт "mangaflow-translator:<порт>" по ПРИВАТНОЙ сети Render,
+        # причём порт подставляется динамически: Render сам назначает $PORT, и
+        # жёстко прописанный 8100 не совпал бы с реальным. Схему http://
+        # дописывает Settings._normalise_translator_url — в Blueprint
+        # интерполяция переменных не поддерживается, склеить строку негде.
+        fromService:
+          type: web
+          name: mangaflow-translator
+          property: hostport
       # Секреты, которые Render НЕ генерирует: задать в панели вручную
       # (sync: false означает «значение вводит человек, в репозитории его нет»).
       - key: MANGAFLOW_YANDEX_API_KEY
@@ -95,8 +103,11 @@ services:
     dockerBuildArgs:
       INSTALL_FULL: "false"
     healthCheckPath: /health
-    autoDeploy: true
+    autoDeployTrigger: commit
     branch: main
+    # Воркер слушает порт, который выдал Render: Dockerfile делает
+    # MANGAFLOW_WORKER_PORT=${PORT:-8100}, поэтому PORT здесь НЕ переопределяем —
+    # иначе внешний трафик Render не попадёт на процесс.
     envVars:
       - key: MANGAFLOW_DEVICE
         value: cpu
