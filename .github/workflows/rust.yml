@@ -1,0 +1,99 @@
+name: Rust
+
+# Гейты миграции на Rust (этап E2+). Отдельный workflow, а не job внутри ci.yml,
+# чтобы падение Rust не маскировалось под падение Python и наоборот: у них
+# разные причины и разные владельцы.
+
+on:
+  push:
+    branches: [main, develop, 'feature/**', 'release/**', 'hotfix/**']
+  pull_request:
+  workflow_dispatch:
+  # Фильтр по путям СОЗНАТЕЛЬНО убран. С ним проверки clippy/test/deny/parity не
+  # создаются на PR без изменений в rust/**, а ruleset требует их как обязательные
+  # — такой PR навсегда повисает в «ожидании проверок». Лучше платить парой минут
+  # CI, чем получить неблокируемый через merge PR.
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # Расхождение портов дедупликации 0.92/0.72 недопустимо: они калибровались под
+  # Python, и «похожая» метрика тихо сдвинула бы слияния.
+  PARITY_TOLERANCE: "1e-9"
+
+jobs:
+  lint:
+    name: clippy (warnings = errors)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: rustfmt
+        run: cargo fmt --all --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+  test:
+    name: cargo test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - run: cargo test --workspace
+
+  parity:
+    name: Паритет с Python-эталоном
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Зависимости Python-эталона
+        working-directory: backend
+        # requirements-dev.txt обязателен: conftest интеграционных тестов
+        # импортирует pytest_asyncio, и без него паритет-джоб падает на импорте
+        # ещё до запуска самих тестов.
+        run: pip install -q -r requirements.txt -r requirements-dev.txt
+      - name: Вывод Rust
+        working-directory: rust
+        run: cargo run -q -p mf-dedup --example parity > /tmp/rust.json
+      - name: Сверка дедупликации (Python ↔ Rust)
+        run: python tests/parity_dedup.py /tmp/rust.json
+      - name: Паритет схемы (27 таблиц)
+        run: |
+          pip install -q -r backend/requirements.txt pytest
+          python -m pytest tests/integration/test_rust_schema.py -q
+
+  deny:
+    name: cargo-deny (лицензии, уязвимости)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: rust/Cargo.toml
+          command: check

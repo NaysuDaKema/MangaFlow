@@ -1,0 +1,13 @@
+[package]
+name = "mf-sync"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Синхронизация Android ↔ Desktop: ETag, LWW и окно конфликта 300 с"
+
+[dependencies]
+serde.workspace = true
+# `time`, а не `chrono`: RUSTSEC-2026-0543 объявляет chrono неподдерживаемым во
+# всех версиях, и cargo-deny валит сборку. Для нового проекта подавлять advisory
+# хуже, чем выбрать поддерживаемую библиотеку сразу (решение D-26).
+time = { workspace = true }

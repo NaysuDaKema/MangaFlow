@@ -1,0 +1,39 @@
+name: Secret scan
+
+# Две независимые линии защиты от утечки секретов:
+#   1. GitHub secret scanning + push protection — включается в настройках
+#      репозитория (Settings → Code security) и работает ДО попадания в историю;
+#   2. gitleaks здесь — работает даже если настройки репозитория кто-то отключит,
+#      и умеет смотреть уже существующую историю целиком.
+#
+# Правило проекта: секреты только в GitHub Secrets, никогда в файлах, логах и
+# синхронизируемых конфигах.
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  schedule:
+    # Полная проверка истории раз в неделю: push-триггер видит только новые
+    # коммиты, а старый секрет мог оказаться в истории задолго до включения ленты.
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Нужна вся история: проверяем не только диф последнего пуша.
+          fetch-depth: 0
+      - name: Скан
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'true'
+          GITLEAKS_ENABLE_SUMMARY: 'true'

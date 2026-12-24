@@ -1,0 +1,34 @@
+# MangaFlow v2 — Rust-ядро (этап E2).
+#
+# Бэкенд, воркеры и plugin host переезжают на Rust. Flutter-клиент остаётся на
+# Dart, тяжёлые модули подключаются через flutter_rust_bridge.
+#
+# Один workspace нужен, чтобы `cargo clippy --workspace -- -D warnings` и
+# `cargo test --workspace` были единой точкой правды для CI.
+
+[workspace]
+resolver = "2"
+members = [
+    "mf-contracts",
+    "mf-dedup",
+    "mf-sync",
+    "mf-server",
+]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+unicode-normalization = "0.1"
+caseless = "0.2"
+# Временны́е метки — через `time`, НЕ `chrono`: RUSTSEC-2026-0543 объявляет
+# chrono неподдерживаемым во всех версиях (см. DECISIONS.md D-26).
+time = "0.3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

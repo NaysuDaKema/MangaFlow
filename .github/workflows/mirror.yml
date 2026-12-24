@@ -1,0 +1,78 @@
+name: Mirror
+
+# Outbound-зеркалирование всех refs во второй remote (Codeberg / Gitea / bare-repo
+# на VPS). Дополняет bundle.yml, не заменяет его.
+#
+# Секреты (GitHub → Settings → Secrets → Actions):
+#   MIRROR_REMOTE_URL — https://<user>:<token>@<host>/<user>/<repo>.git
+#                       ЛИБО SSH-форма git@<host>:<user>/<repo>.git
+#   MIRROR_SSH_KEY    — приватный ключ, если выбран SSH
+#   MIRROR_HOST       — host для known_hosts (например codeberg.org)
+#
+# Без MIRROR_REMOTE_URL шаг пропускается с предупреждением: частичная защита
+# (bundle) всё равно работает, падать из-за отсутствия секрета workflow не должен.
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    name: git push --prune --mirror
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Подготовить SSH (если задан ключ)
+        if: ${{ env.HAS_URL == 'yes' && env.HAS_KEY == 'yes' }}
+        env:
+          HAS_URL: ${{ secrets.MIRROR_REMOTE_URL != '' && 'yes' || 'no' }}
+          HAS_KEY: ${{ secrets.MIRROR_SSH_KEY != '' && 'yes' || 'no' }}
+          MIRROR_SSH_KEY: ${{ secrets.MIRROR_SSH_KEY }}
+          MIRROR_HOST: ${{ secrets.MIRROR_HOST }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$MIRROR_SSH_KEY" > ~/.ssh/id_mirror
+          chmod 600 ~/.ssh/id_mirror
+          # known_hosts обязателен: без него ssh в CI спрашивает подтверждение
+          # и job висит до таймаута.
+          ssh-keyscan -H "$MIRROR_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          cat >> ~/.ssh/config <<EOF
+          Host mirror
+            HostName $MIRROR_HOST
+            User git
+            IdentityFile ~/.ssh/id_mirror
+            StrictHostKeyChecking yes
+          EOF
+
+      - name: Зеркалировать все refs
+        env:
+          MIRROR_REMOTE_URL: ${{ secrets.MIRROR_REMOTE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MIRROR_REMOTE_URL:-}" ]; then
+            echo "::warning title=Mirror пропущен::Секрет MIRROR_REMOTE_URL не задан — зеркалирование не выполнено. Bundle из workflow Bundle собирается независимо."
+            exit 0
+          fi
+          # Приводим ssh-форму к алиасу из config, чтобы подхватился ключ.
+          url="$MIRROR_REMOTE_URL"
+          if printf '%s' "$url" | grep -q '^git@'; then
+            host=$(printf '%s' "$url" | sed -E 's/^git@([^:]+):.*/\1/')
+            path=$(printf '%s' "$url" | sed -E 's/^git@[^:]+:(.*)$/\1/')
+            url="mirror:$path"
+            echo "использую SSH-алиас mirror -> $host:$path"
+          fi
+          git remote add mirror "$url"
+          # --mirror переносит ВСЕ refs (ветки, теги, примечания); --prune удаляет
+          # на зеркале то, что удалено у нас, иначе копия постепенно расходится.
+          git push --prune --mirror mirror
+          echo "::notice title=Mirror выполнен::Все ветки и теги отправлены во второй remote."
