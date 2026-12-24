@@ -27,6 +27,12 @@ databases:
     databaseName: mangaflow
     user: mangaflow
     plan: free
+    # Регион ОБЯЗАН совпадать с регионом сервисов ниже. Приватная сеть Render
+    # работает только внутри одного региона: если база окажется в oregon
+    # (значение по умолчанию), внутреннее имя dpg-…-a из frankfurt не
+    # разрешится, и старт упадёт с
+    #   asyncpg: socket.gaierror: [Errno -2] Name or service not known
+    region: frankfurt
     postgresMajorVersion: "16"
 
 services:
