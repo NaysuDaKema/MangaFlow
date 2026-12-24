@@ -1,0 +1,87 @@
+name: Mirror & bundle
+
+# Outbound-резервирование репозитория (замена GitLab mirrors).
+#
+# Две независимые копии, потому что они защищают от разных отказов:
+#   * mirror — полный набор веток/тегов/refs во внешнем remote. Спасает от
+#     потери доступа к аккаунту, но требует живой сети и живого второго хостинга.
+#   * bundle — один файл со всей историей, приложенный к артефактам и релизу.
+#     Работает офлайн, скачивается и распаковывается одной командой
+#     `git clone repo-<date>.bundle`, и не зависит ни от какого хостинга.
+#
+# ВАЖНО: ни mirror, ни bundle НЕ заменяют бэкап БАЗЫ ДАННЫХ. Данные Postgres в
+# git не лежат — их выгружает отдельная процедура (docs/CLOUD_DEPLOY.md §7).
+#
+# Требуется секрет MIRROR_REMOTE_URL вида
+#   https://<user>:<token>@codeberg.org/<user>/mangaflow.git
+# Без него шаг зеркалирования пропускается с предупреждением, а bundle всё равно
+# собирается — частичная защита лучше отсутствия защиты.
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    name: git bundle (офлайн-бэкап)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Собрать bundle
+        run: |
+          set -euo pipefail
+          # --all кладёт ветки И теги; HEAD указывает точку входа по умолчанию.
+          git bundle create "repo-${{ github.run_id }}.bundle" --all HEAD
+          ls -lh ./*.bundle
+      - name: Проверить, что bundle читается
+        run: |
+          set -euo pipefail
+          file=$(ls ./*.bundle | head -1)
+          # Непроверенный бэкап — это не бэкап. Клонируем из файла и убеждаемся,
+          # что история на месте.
+          git clone --quiet "$file" /tmp/bundle-check
+          cd /tmp/bundle-check
+          echo "веток: $(git branch -r | wc -l)"
+          echo "тегов: $(git tag | wc -l)"
+          echo "HEAD:  $(git log --oneline -1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repo-bundle
+          path: '*.bundle'
+          retention-days: 90
+      - name: Приложить bundle к релизу
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: '*.bundle'
+
+  mirror:
+    name: push --mirror во второй remote
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Зеркалировать все refs
+        env:
+          MIRROR_REMOTE_URL: ${{ secrets.MIRROR_REMOTE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MIRROR_REMOTE_URL:-}" ]; then
+            echo "::warning title=Mirror пропущен::Секрет MIRROR_REMOTE_URL не задан."
+            echo "Добавьте его в Settings → Secrets → Actions. Bundle из соседнего job собран."
+            exit 0
+          fi
+          git remote add mirror "$MIRROR_REMOTE_URL"
+          # --mirror переносит ВСЕ refs, включая теги: именно это и нужно для
+          # полного восстановления, а не только текущая ветка.
+          git push --mirror mirror
+          echo "::notice title=Mirror выполнен::Все ветки и теги отправлены во второй remote."

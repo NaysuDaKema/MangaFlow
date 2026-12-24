@@ -1,99 +1,119 @@
 # STATUS — MangaFlow v2
 
-Обновлено: 2026-12-24. Ведётся по фактам: каждая строка подтверждена командой,
-логом или ссылкой.
+Обновлено: 2026-12-24 (сессия 2). Ведётся по фактам: каждая строка подтверждена
+командой, логом или ссылкой.
 
 ## Блокеры, требующие человека
 
-Бриф: «ЕСЛИ ПРЕДУСЛОВИЕ ОТСУТСТВУЕТ — агент фиксирует блокер в STATUS.md, что
-именно нужно, где взять, какой env ожидается, продолжает остальные задачи и НЕ
-останавливает конвейер». Ни один блокер ниже не остановил работу.
+Ни один открытый блокер не остановил работу — по правилу брифа они фиксируются,
+а конвейер продолжается.
 
-### B-1. GitLab недоступен (блокирует E9 и «GitLab как центр»)
+### B-1. GitLab — ЗАКРЫТ как ненужный
 
-Проверено командой:
+**Дата закрытия:** 2026-12-24. GitLab не используется; GitHub — единственный
+центр управления, CI/CD и отката (решение D-22). `.gitlab-ci.yml` удалён.
 
-```
-GET-ChildItem env: | Where-Object { $_.Name -match 'GITLAB|GL_' }   → пусто
-git remote -v → origin  https://github.com/NaysuDakema/MangaFlow.git
-```
+### B-2. OAuth-приложения не зарегистрированы (блокирует только OAuth-провайдеров)
 
-**Что нужно:** аккаунт GitLab, токен со scopes `api`, `read_repository`,
-`write_repository`.
-
-**Ожидаемый env:** `GITLAB_TOKEN`, `GITLAB_HOST` (для self-hosted),
-`CI_JOB_TOKEN` приходит от самого GitLab.
-
-**Следствие:** ветки/MR/теги/CI/зеркала ведутся в GitHub как в доступном remote.
-Модель ветвления из брифа воспроизведена один в один, `.gitlab-ci.yml` написан,
-но не выполняется — при появлении токена переносится одной командой `git remote
-add gitlab … && git push --mirror gitlab`.
-
-### B-2. OAuth-приложения не зарегистрированы (блокирует E5)
-
-Проверено: 10 из 10 переменных отсутствуют — `VK_CLIENT_ID`, `VK_CLIENT_SECRET`,
+Проверено: отсутствуют все 10 переменных — `VK_CLIENT_ID`, `VK_CLIENT_SECRET`,
 `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`,
 `GOOGLE_CLIENT_SECRET`, `YANDEX_CLIENT_ID`, `YANDEX_CLIENT_SECRET`,
-`APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, `OAUTH_REDIRECT_URL`.
+`APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`, плюс `OAUTH_REDIRECT_URL`.
 
-**Что нужно:** зарегистрировать приложения у провайдеров и выдать redirect URL
-(для dev допустим `http://localhost:8000/api/v1/auth/oauth/<provider>/callback`).
+**Что нужно:** зарегистрировать приложения у провайдеров; redirect URL, например
+`http://localhost:8000/api/v1/auth/oauth/<provider>/callback`.
 
-**Следствие:** локальная авторизация (email+password, Argon2id, JWT+refresh)
-проектируется и реализуется; OAuth-провайдеры — код и конфигурация готовы,
-e2e не запускается до появления ключей. Агент **не** регистрирует приложения,
-не проходит капчу и не оплачивает сервисы (запрещено брифом).
+**Важно:** блокирует ТОЛЬКО OAuth. Локальная авторизация (email+password,
+Argon2id, JWT+refresh, rate limiting, audit) — подэтап E5a, от B-2 не зависит.
+Агент не регистрирует приложения, не проходит капчу и не оплачивает сервисы.
 
 ### B-3. Токены хостингов не в env
 
-Проверено: `RENDER_API_KEY`, `HF_TOKEN`, `ORACLE_SSH_KEY`,
-`RENDER_DEPLOY_HOOK_BACKEND` — отсутствуют.
+`RENDER_API_KEY`, `HF_TOKEN`, `ORACLE_SSH_KEY` отсутствуют. Деплой v1 на Render
+при этом работает: `Deploy to Render (hooks)=success`, `Smoke check (/health)=success`,
+`https://mangaflow-api.onrender.com/health` → 200.
 
-**Важно:** фактический деплой v1 на Render работает (проверено: `Deploy to
-Render (hooks)=success`, `Smoke check (/health)=success`,
-`https://mangaflow-api.onrender.com/health` → 200). Деплой-хук заведён в секреты
-GitHub в предыдущей сессии, но **не в переменные окружения этой оболочки**.
-Oracle и Hugging Face Spaces не задействованы.
+**Новый секрет для резервирования:** `MIRROR_REMOTE_URL` — без него
+`.github/workflows/mirror.yml` пропускает зеркалирование (с предупреждением), но
+bundle всё равно собирается.
 
-### B-4. MT-ключи отсутствуют (ограничивает E4)
+### B-4. MT-ключи отсутствуют (ограничивает качество перевода)
 
-`MANGAFLOW_YANDEX_API_KEY` / `MANGAFLOW_GOOGLE_API_KEY` не заданы. Цепочка
-перевода работает в режиме `echo`, golden-отчёт честно помечает CER/BLEU как
-`mock`, COMET как `skipped`. Само качество перевода не проверить без ключа.
+`MANGAFLOW_YANDEX_API_KEY` / `MANGAFLOW_GOOGLE_API_KEY` не заданы. Golden-отчёт
+честно помечает CER/BLEU как `mock`, COMET как `skipped`.
 
 ---
 
-## Статус этапов E1–E10
+## Статус этапов
 
 | Этап | Статус | Факт |
 |---|---|---|
-| E1. Контракты и решения | **выполнен** | `docs/CONTRACTS.md` заморожен, тег `v1-baseline`, `DECISIONS.md` дополнен, заведены `STATUS.md` и `ROLLBACK_LOG.md` |
-| E2. Rust-бэкенд | **в работе** | workspace из 4 крейтов собирается; `mf-dedup` и `mf-sync` реализованы и покрыты тестами; 30 тестов зелёные; `clippy -D warnings` чист; каркас Axum с `/health` и `/metrics`; **остальные 10 эндпоинтов отдают честный 501, а не фиктивный 200** |
-| E3. Update worker + plugin host на Rust | не начат | — |
-| E4. Translation worker (golden ≥ 20) | не начат | Python-версия работает: 146 тестов, golden 12 страниц |
-| E5. Авторизация | **заблокирован** (B-2) | — |
-| E6. Расширение базы | не начат | Python-версия: MangaDex + localfolder, 96 108 тайтлов |
-| E7. Flutter-клиент + Rust-ядро | не начат | Flutter-клиент v1 работает: 219 тестов |
+| **E1.** Контракты и решения | **выполнен** | тег `v1-baseline`, `DECISIONS.md` D-20…D-25 |
+| **E2.** Rust-бэкенд | **в работе** | см. разбивку ниже |
+| E3. Update worker + plugin host | не начат | — |
+| E4. Translation worker | не начат | Python-версия: 146 тестов, golden 12 страниц |
+| **E5a.** Локальная авторизация | не начат | OAuth-часть заблокирована B-2 |
+| E5b. OAuth-провайдеры | **заблокирован** B-2 | — |
+| E6. Расширение базы | не начат | Python-версия: 96 108 тайтлов из MangaDex |
+| E7. Flutter + Rust-ядро | не начат | Flutter v1: 219 тестов |
 | E8. UI-полировка | не начат | — |
-| E9. GitLab CI/CD, деплой, откат | **заблокирован** (B-1) | деплой v1 на Render работает |
-| E10. Интеграция и приёмка | не начат | — |
+| **E9.** GitHub CI/CD, защита, резерв | **выполнен** | см. разбивку ниже |
+| E10. Приёмка | не начат | — |
+
+## E2 — что именно сделано и что нет
+
+| Пункт | Статус | Доказательство |
+|---|---|---|
+| Cargo-workspace, 4 крейта | **готово** | `cargo build --workspace` exit=0 |
+| `mf-dedup`: нормализация, оценка, пороги | **готово** | 12 тестов; паритет с Python 10/10, допуск 1e-9 |
+| `mf-sync`: LWW, окно 300 с, ETag | **готово** | 9 тестов |
+| `mf-contracts`: типы API | **готово** | 6 тестов |
+| **27 таблиц в SQLx-миграции** | **готово** | `rust/migrations/0001_initial.sql`, 27 `CREATE TABLE`, 12 771 байт |
+| **Паритетный тест схемы** | **готово** | `tests/integration/test_rust_schema.py` — 4 теста: набор таблиц, отсутствие легаси, наличие в моделях, совпадение колонок |
+| `mf-server`: Axum `/health`, `/metrics` | **готово** | 3 теста |
+| **12/12 эндпоинтов** | **2/12** | `/health`, `/metrics` работают; остальные 10 отдают честный `501` (D-23) |
+| Бенчмарки criterion на `/health`, `/metrics` | не начато | — |
+
+### Находка при генерации схемы
+
+В Python-метаданных **35 таблиц**, а контракт v2 — **27**. Восемь лишних
+(`cached_chapters`, `cached_titles`, `downloads`, `favorites`, `profiles`,
+`settings`, `source_configs`, `translation_cache`) — легаси v1, чью роль заняли
+`library`/`bookmarks`/`subscriptions`. В схему v2 они **не включены**, и тест
+`test_legacy_tables_are_not_smuggled_in` не даст вернуть их обратно.
+
+## E9 — GitHub как центр (выполнено)
+
+| Пункт | Артефакт |
+|---|---|
+| CI для Rust | `.github/workflows/rust.yml`: fmt, clippy `-D warnings`, test, паритет с Python, `cargo-deny` |
+| `cargo deny` | `rust/deny.toml` — лицензии, уязвимости, дубли, источники |
+| Dependabot | `.github/dependabot.yml` — cargo, pub, pip ×2, actions, docker; группировка мелких апдейтов |
+| Secret scanning | `.github/workflows/gitleaks.yml` (push + еженедельный полный скан истории) + push protection в настройках репозитория |
+| **Outbound-резервирование** | `.github/workflows/mirror.yml`: `git push --mirror` во внешний remote ежесуточно и на тег; `git bundle` со всей историей, **проверяемый клонированием из файла**, прикладывается к артефактам и релизу |
+| Пайплайн на тег | `build-clients.yml` (APK split-per-abi + Desktop ×3), `mirror.yml` прикладывает bundle к релизу |
+| Branch protection / rulesets | **требует ручного шага человека** — настройки репозитория, а не файл в git |
 
 ## Проверено в этой сессии (факты)
 
 ```
-rustc 1.100.1 (20ddd0171 2026-11-25), stable-x86_64-pc-windows-msvc
-cargo build --workspace                        exit=0
+cargo fmt --all --check                      exit=0
 cargo clippy --workspace --all-targets -D warnings   exit=0
-cargo test --workspace                         30 passed; 0 failed   exit=0
-tests/parity_dedup.py <rust.json>              СОВПАДЕНИЕ: все 10 пар идентичны (допуск 1e-09)  exit=0
-порты 8000/5432/8010                           свободны (критерий приёмки 8)
+cargo test --workspace                       30 passed; 0 failed
+tests/parity_dedup.py <rust.json>            СОВПАДЕНИЕ: все 10 пар (допуск 1e-09)
+pytest tests/integration/test_rust_schema.py 4 passed
+валидность YAML                               9 файлов .github/ — OK
+порты 8000/5432/8010                          свободны (критерий приёмки 8)
 ```
+
+**Поймано собственным гейтом:** `cargo fmt --all --check`, добавленный в
+`rust.yml`, падал на `examples/parity.rs` — код был отформатирован до коммита.
+Без прогона этой команды CI стал бы красным на первом же запуске.
 
 ## Чего НЕ сделано и почему
 
-Полный перенос бэкенда, воркеров и plugin host на Rust, OAuth, расширение базы
-до ~390 источников и аниме-метаданных, Rust-ядро в клиенте и UI-полировка — это
-программа на месяцы. В этой сессии выполнены E1 и каркас E2 с доказанной
-поведенческой совместимостью ядра дедупликации. Промежуточные этапы **сознательно
-не помечены выполненными**: заглушка, возвращающая `200 {}`, сделала бы CI
-зелёным и соврала бы клиенту.
+Перенос 12 эндпоинтов, авторизация, расширение базы, Rust-ядро в клиенте и
+UI-полировка — это программа на месяцы. В этой сессии закрыты E1, E9, схема БД
+(27 таблиц с паритетным тестом) и ядро дедупликации/синхронизации с доказанным
+паритетом. Незавершённые этапы **сознательно не помечены выполненными**:
+заглушка, возвращающая `200 {}`, сделала бы CI зелёным и соврала бы клиенту.

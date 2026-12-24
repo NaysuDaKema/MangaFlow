@@ -26,11 +26,7 @@ pub enum SyncOutcome {
 }
 
 /// Правки пришли из одного окна (правки одновременные и независимые).
-pub fn within_skew(
-    existing: DateTime<Utc>,
-    incoming: DateTime<Utc>,
-    skew_seconds: i64,
-) -> bool {
+pub fn within_skew(existing: DateTime<Utc>, incoming: DateTime<Utc>, skew_seconds: i64) -> bool {
     (existing - incoming).num_seconds().abs() <= skew_seconds
 }
 

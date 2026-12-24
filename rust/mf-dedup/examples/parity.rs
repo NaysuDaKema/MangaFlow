@@ -13,7 +13,10 @@ const PAIRS: &[(&str, &str)] = &[
     ("Поднятие уровня в одиночку", "поднятие уровня в одиночку"),
     ("café", "cafe"),
     ("カナ", "かな"),
-    ("Kage no Jitsuryokusha ni Naritakute!", "Kage no Jitsuryokusha"),
+    (
+        "Kage no Jitsuryokusha ni Naritakute!",
+        "Kage no Jitsuryokusha",
+    ),
     ("level up solo", "solo level up"),
     ("Berserk", "Berserk"),
     ("One Piece", "Two Piece"),

@@ -303,7 +303,10 @@ mod tests {
     #[test]
     fn normalize_strips_diacritics_case_and_punctuation() {
         assert_eq!(normalize_title(Some("Solo Leveling!")), "solo leveling");
-        assert_eq!(normalize_title(Some("ПОДНЯТИЕ   УРОВНЯ")), "поднятие уровня");
+        assert_eq!(
+            normalize_title(Some("ПОДНЯТИЕ   УРОВНЯ")),
+            "поднятие уровня"
+        );
         assert_eq!(normalize_title(Some("café")), "cafe");
         assert_eq!(normalize_title(None), "");
         assert_eq!(normalize_title(Some("")), "");

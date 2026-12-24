@@ -163,7 +163,10 @@ mod tests {
         let debug = format!("{router:?}");
         assert!(debug.contains("/health"), "нет /health: {debug}");
         assert!(debug.contains("/metrics"), "нет /metrics: {debug}");
-        assert!(debug.contains("/api/v1/health"), "нет /api/v1/health: {debug}");
+        assert!(
+            debug.contains("/api/v1/health"),
+            "нет /api/v1/health: {debug}"
+        );
         for path in ["/api/v1/catalog", "/api/v1/titles", "/api/v1/sync/state"] {
             assert!(debug.contains(path), "маршрут {path} не объявлен");
         }
