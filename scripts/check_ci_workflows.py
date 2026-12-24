@@ -192,8 +192,19 @@ def check_release(document: dict[str, Any]) -> list[str]:
                 includes.append({key: matrix[key][index] for key in keys})
     pairs = {(str(item.get("os")), str(item.get("target"))) for item in includes}
     for os_name, target in REQUIRED_TARGETS:
-        if (os_name, target) not in pairs:
-            problems.append(f"release matrix misses {os_name} -> {target}")
+        # Сравниваем по СЕМЕЙСТВУ раннера, а не по точному образу.
+        # GitHub периодически переносит `-latest` на новую ОС: `windows-latest`
+        # уже несёт Visual Studio 2026, которую Flutter 3.24 не знает, поэтому
+        # сборка пинится на `windows-2022`. Проверка, требующая точного имени
+        # образа, ломала бы CI при каждом таком обновлении.
+        family = os_name.split("-")[0]
+        if not any(
+            actual_target == target and actual_os.startswith(f"{family}-")
+            for actual_os, actual_target in pairs
+        ):
+            problems.append(
+                f"release matrix has no {family} runner for target {target!r}"
+            )
 
     for target, alternatives in REQUIRED_BUILD_STEPS.items():
         if not any(alternative in text for alternative in alternatives):
