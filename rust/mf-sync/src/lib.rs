@@ -7,8 +7,8 @@
 //! сторону. За пределами окна работает last-write-wins: часы рассинхронизированы
 //! настолько, что порядок правок установлен достоверно.
 
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
+use time::OffsetDateTime;
 
 /// Окно, внутри которого правки считаются одновременными.
 pub const SYNC_SKEW_SECONDS: i64 = 300;
@@ -26,8 +26,8 @@ pub enum SyncOutcome {
 }
 
 /// Правки пришли из одного окна (правки одновременные и независимые).
-pub fn within_skew(existing: DateTime<Utc>, incoming: DateTime<Utc>, skew_seconds: i64) -> bool {
-    (existing - incoming).num_seconds().abs() <= skew_seconds
+pub fn within_skew(existing: OffsetDateTime, incoming: OffsetDateTime, skew_seconds: i64) -> bool {
+    (existing - incoming).whole_seconds().abs() <= skew_seconds
 }
 
 /// Решение по одной паре «сохранённое ↔ входящее».
@@ -36,9 +36,9 @@ pub fn within_skew(existing: DateTime<Utc>, incoming: DateTime<Utc>, skew_second
 /// не может быть конфликтом с самой собой — это ретрай или повторная отправка
 /// после обрыва связи, и его надо применять, а не поднимать ложный конфликт.
 pub fn resolve(
-    existing_at: DateTime<Utc>,
+    existing_at: OffsetDateTime,
     existing_device: &str,
-    incoming_at: DateTime<Utc>,
+    incoming_at: OffsetDateTime,
     incoming_device: &str,
     skew_seconds: i64,
 ) -> SyncOutcome {
@@ -70,6 +70,8 @@ pub fn state_etag(entries: &[(String, String)]) -> String {
         hasher.write(key.as_bytes());
         hasher.write(b"=");
         hasher.write(value.as_bytes());
+        // Разделитель обязателен: без него пары ("a","b") и ("ab","") дали бы
+        // один и тот же тег и клиент не увидел бы изменение.
         hasher.write(b"\n");
     }
     format!("W/\"{:016x}\"", hasher.finish())
@@ -101,10 +103,11 @@ impl Fnv1a {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use chrono::TimeZone;
+    use time::Duration;
 
-    fn at(seconds: i64) -> DateTime<Utc> {
-        Utc.timestamp_opt(1_700_000_000 + seconds, 0).unwrap()
+    fn at(seconds: i64) -> OffsetDateTime {
+        OffsetDateTime::from_unix_timestamp(1_700_000_000 + seconds)
+            .expect("валидная метка времени")
     }
 
     #[test]
@@ -156,6 +159,20 @@ mod tests {
             resolve(at(100), "phone", at(10), "phone", SYNC_SKEW_SECONDS),
             SyncOutcome::Ignore
         );
+    }
+
+    #[test]
+    fn same_instant_from_same_device_is_accepted_not_ignored() {
+        // Граница: равенство меток не должно отбрасывать правку.
+        assert_eq!(
+            resolve(at(5), "phone", at(5), "phone", SYNC_SKEW_SECONDS),
+            SyncOutcome::Accept
+        );
+    }
+
+    #[test]
+    fn duration_arithmetic_matches_the_contract() {
+        assert_eq!((at(300) - at(0)), Duration::seconds(300));
     }
 
     #[test]

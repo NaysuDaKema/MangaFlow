@@ -6,7 +6,9 @@ license.workspace = true
 description = "Rust-бэкенд MangaFlow v2 на Axum (каркас: /health, /metrics)"
 
 [dependencies]
-mf-contracts = { path = "../mf-contracts" }
+# `version` обязателен вместе с `path`: без него cargo-deny считает зависимость
+# wildcard'ом и валит сборку (`error[wildcard]: found 1 wildcard dependency`).
+mf-contracts = { path = "../mf-contracts", version = "2.0.0" }
 axum = "0.7"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
 serde_json.workspace = true

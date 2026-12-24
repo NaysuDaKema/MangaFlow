@@ -4,8 +4,7 @@
 # Dart, тяжёлые модули подключаются через flutter_rust_bridge.
 #
 # Один workspace нужен, чтобы `cargo clippy --workspace -- -D warnings` и
-# `cargo test --workspace` были единой точкой правды для CI — ровно как
-# `ruff check` + `pytest` в Python-версии.
+# `cargo test --workspace` были единой точкой правды для CI.
 
 [workspace]
 resolver = "2"
@@ -26,7 +25,9 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 unicode-normalization = "0.1"
 caseless = "0.2"
-chrono = { version = "0.4", features = ["serde"] }
+# Временны́е метки — через `time`, НЕ `chrono`: RUSTSEC-2026-0543 объявляет
+# chrono неподдерживаемым во всех версиях (см. DECISIONS.md D-26).
+time = "0.3"
 
 [profile.release]
 lto = "thin"

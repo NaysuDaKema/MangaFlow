@@ -77,7 +77,10 @@ jobs:
           workspaces: rust
       - name: Зависимости Python-эталона
         working-directory: backend
-        run: pip install -q -r requirements.txt
+        # requirements-dev.txt обязателен: conftest интеграционных тестов
+        # импортирует pytest_asyncio, и без него паритет-джоб падает на импорте
+        # ещё до запуска самих тестов.
+        run: pip install -q -r requirements.txt -r requirements-dev.txt
       - name: Вывод Rust
         working-directory: rust
         run: cargo run -q -p mf-dedup --example parity > /tmp/rust.json
