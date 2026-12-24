@@ -194,6 +194,11 @@ jobs:
       - name: Сборка Windows + zip
         if: matrix.target == 'windows'
         shell: pwsh
+        env:
+          # Flutter 3.24 по умолчанию просит генератор «Visual Studio 16 2019»,
+          # а на windows-latest стоит VS 2022. Без этого CMake падает:
+          #   Generator Visual Studio 16 2019 could not find any instance of Visual Studio.
+          CMAKE_GENERATOR: "Visual Studio 17 2022"
         run: pwsh -File scripts/build_desktop.ps1 -Package
 
       - name: Публикация Windows-сборки

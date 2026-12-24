@@ -96,7 +96,11 @@ VERSION="${VERSION:-1.0.0}"
 mkdir -p "$DIST_DIR"
 
 # ── Упаковка: tar.gz ─────────────────────────────────────────────────────────
-if [ "$TARBALL" -eq 1 ] || { [ "$TARGET" = linux ] && [ "$APPIMAGE" -eq 0 ]; }; then
+# tar.gz на Linux делаем ВСЕГДА, даже когда запрошен AppImage: appimagetool
+# может отказаться (права на каталог, отсутствие инструмента), и тогда
+# dist/ остался бы пустым, а публикация артефактов в CI упала бы на
+# «No files were found with the provided path: dist/*».
+if [ "$TARBALL" -eq 1 ] || [ "$TARGET" = linux ]; then
   c_cyan "Упаковка tar.gz"
   OUT="$DIST_DIR/MangaFlow-$VERSION-$TARGET-x64.tar.gz"
   tar -czf "$OUT" -C "$(dirname "$BUNDLE")" "$(basename "$BUNDLE")"
@@ -116,6 +120,10 @@ if [ "$APPIMAGE" -eq 1 ]; then
   else
     c_cyan "Сборка AppImage"
     APPDIR="$(mktemp -d)"
+    # appimagetool требует, чтобы каталог был читаем и исполняем для всех:
+    # mktemp -d создаёт 0700 и упаковщик падает с
+    # «this directory has mode 0700 (rwx------)».
+    chmod 755 "$APPDIR"
     cp -R "$BUNDLE/." "$APPDIR/"
     cat > "$APPDIR/mangaflow.desktop" <<'EOF'
 [Desktop Entry]
