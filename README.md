@@ -1,12 +1,12 @@
 # MangaFlow
 
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
-[![Build clients](https://github.com/OWNER/REPO/actions/workflows/build-clients.yml/badge.svg)](../../actions/workflows/build-clients.yml)
-[![Deploy backend](https://github.com/OWNER/REPO/actions/workflows/deploy-backend.yml/badge.svg)](../../actions/workflows/deploy-backend.yml)
-[![Release](https://img.shields.io/github/v/release/OWNER/REPO?display_name=tag)](../../releases)
+[![CI](https://github.com/NaysuDakema/MangaFlow/actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
+[![Build clients](https://github.com/NaysuDakema/MangaFlow/actions/workflows/build-clients.yml/badge.svg)](../../actions/workflows/build-clients.yml)
+[![Deploy backend](https://github.com/NaysuDakema/MangaFlow/actions/workflows/deploy-backend.yml/badge.svg)](../../actions/workflows/deploy-backend.yml)
+[![Release](https://img.shields.io/github/v/release/NaysuDakema/MangaFlow?display_name=tag)](../../releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Замените `OWNER/REPO` на свой репозиторий** — иначе бейджи не отрисуются.
+> **Замените `NaysuDakema/MangaFlow` на свой репозиторий** — иначе бейджи не отрисуются.
 
 **Скачать готовое:** [Releases](../../releases) — APK для Android, `.zip` для Windows,
 `.AppImage`/`.tar.gz` для Linux, `.dmg` для macOS. Установка — [`docs/INSTALL.md`](docs/INSTALL.md).
