@@ -167,6 +167,20 @@ foreach ($lang in @('kotlin', 'java')) {
         }
 }
 
+# Версия приложения берётся ИЗ ТЕГА. Иначе `version:` в pubspec.yaml приходится
+# поднимать руками, и релиз vX.Y.Z приносит файлы с именем прошлой версии:
+# пользователь скачивает «MangaFlow-1.0.2-...» из релиза v1.0.3 и не понимает,
+# что установил. Локальные сборки (без GITHUB_REF_TYPE) не трогаем.
+if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME) {
+    $appVersion = $env:GITHUB_REF_NAME.TrimStart('v')
+    $buildNumber = if ($env:GITHUB_RUN_NUMBER) { $env:GITHUB_RUN_NUMBER } else { '1' }
+    $pubspec = Join-Path $clientDir 'pubspec.yaml'
+    $text = [System.IO.File]::ReadAllText($pubspec, [System.Text.Encoding]::UTF8)
+    $updated = [regex]::Replace($text, '(?m)^version:\s*\S+', "version: $appVersion+$buildNumber")
+    [System.IO.File]::WriteAllText($pubspec, $updated, (New-Object System.Text.UTF8Encoding($false)))
+    Write-Ok "версия из тега: $appVersion+$buildNumber"
+}
+
 # ── 5. Зависимости ───────────────────────────────────────────────────────────
 if ($SkipPubGet) {
     Write-Warn2 "SkipPubGet: пропускаю flutter pub get / gen-l10n"

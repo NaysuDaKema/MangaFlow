@@ -130,6 +130,20 @@ for lang in kotlin java; do
     done
 done
 
+# Версия приложения берётся ИЗ ТЕГА. Иначе `version:` в pubspec.yaml приходится
+# поднимать руками, и релиз vX.Y.Z приносит файлы с именем прошлой версии:
+# пользователь скачивает «MangaFlow-1.0.2-...» из релиза v1.0.3 и не понимает,
+# что установил. Локальные сборки (без GITHUB_REF_TYPE) не трогаем.
+if [ "${GITHUB_REF_TYPE:-}" = "tag" ] && [ -n "${GITHUB_REF_NAME:-}" ]; then
+  app_version="${GITHUB_REF_NAME#v}"
+  build_number="${GITHUB_RUN_NUMBER:-1}"
+  if sed -i -E "s/^version: .*/version: ${app_version}+${build_number}/" "$CLIENT_DIR/pubspec.yaml"; then
+    c_ok "версия из тега: ${app_version}+${build_number}"
+  else
+    c_warn "не удалось записать версию из тега в pubspec.yaml"
+  fi
+fi
+
 # ── 5. Зависимости ───────────────────────────────────────────────────────────
 if [ "$SKIP_PUB_GET" -eq 1 ]; then
   c_warn "--skip-pub-get: пропускаю flutter pub get / gen-l10n"
