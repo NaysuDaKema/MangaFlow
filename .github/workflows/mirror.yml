@@ -1,21 +1,16 @@
-name: Mirror & bundle
+name: Mirror
 
-# Outbound-резервирование репозитория (замена GitLab mirrors).
+# Outbound-зеркалирование всех refs во второй remote (Codeberg / Gitea / bare-repo
+# на VPS). Дополняет bundle.yml, не заменяет его.
 #
-# Две независимые копии, потому что они защищают от разных отказов:
-#   * mirror — полный набор веток/тегов/refs во внешнем remote. Спасает от
-#     потери доступа к аккаунту, но требует живой сети и живого второго хостинга.
-#   * bundle — один файл со всей историей, приложенный к артефактам и релизу.
-#     Работает офлайн, скачивается и распаковывается одной командой
-#     `git clone repo-<date>.bundle`, и не зависит ни от какого хостинга.
+# Секреты (GitHub → Settings → Secrets → Actions):
+#   MIRROR_REMOTE_URL — https://<user>:<token>@<host>/<user>/<repo>.git
+#                       ЛИБО SSH-форма git@<host>:<user>/<repo>.git
+#   MIRROR_SSH_KEY    — приватный ключ, если выбран SSH
+#   MIRROR_HOST       — host для known_hosts (например codeberg.org)
 #
-# ВАЖНО: ни mirror, ни bundle НЕ заменяют бэкап БАЗЫ ДАННЫХ. Данные Postgres в
-# git не лежат — их выгружает отдельная процедура (docs/CLOUD_DEPLOY.md §7).
-#
-# Требуется секрет MIRROR_REMOTE_URL вида
-#   https://<user>:<token>@codeberg.org/<user>/mangaflow.git
-# Без него шаг зеркалирования пропускается с предупреждением, а bundle всё равно
-# собирается — частичная защита лучше отсутствия защиты.
+# Без MIRROR_REMOTE_URL шаг пропускается с предупреждением: частичная защита
+# (bundle) всё равно работает, падать из-за отсутствия секрета workflow не должен.
 
 on:
   schedule:
@@ -25,63 +20,59 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  bundle:
-    name: git bundle (офлайн-бэкап)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Собрать bundle
-        run: |
-          set -euo pipefail
-          # --all кладёт ветки И теги; HEAD указывает точку входа по умолчанию.
-          git bundle create "repo-${{ github.run_id }}.bundle" --all HEAD
-          ls -lh ./*.bundle
-      - name: Проверить, что bundle читается
-        run: |
-          set -euo pipefail
-          file=$(ls ./*.bundle | head -1)
-          # Непроверенный бэкап — это не бэкап. Клонируем из файла и убеждаемся,
-          # что история на месте.
-          git clone --quiet "$file" /tmp/bundle-check
-          cd /tmp/bundle-check
-          echo "веток: $(git branch -r | wc -l)"
-          echo "тегов: $(git tag | wc -l)"
-          echo "HEAD:  $(git log --oneline -1)"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: repo-bundle
-          path: '*.bundle'
-          retention-days: 90
-      - name: Приложить bundle к релизу
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: '*.bundle'
-
   mirror:
-    name: push --mirror во второй remote
+    name: git push --prune --mirror
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Подготовить SSH (если задан ключ)
+        if: ${{ env.HAS_URL == 'yes' && env.HAS_KEY == 'yes' }}
+        env:
+          HAS_URL: ${{ secrets.MIRROR_REMOTE_URL != '' && 'yes' || 'no' }}
+          HAS_KEY: ${{ secrets.MIRROR_SSH_KEY != '' && 'yes' || 'no' }}
+          MIRROR_SSH_KEY: ${{ secrets.MIRROR_SSH_KEY }}
+          MIRROR_HOST: ${{ secrets.MIRROR_HOST }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$MIRROR_SSH_KEY" > ~/.ssh/id_mirror
+          chmod 600 ~/.ssh/id_mirror
+          # known_hosts обязателен: без него ssh в CI спрашивает подтверждение
+          # и job висит до таймаута.
+          ssh-keyscan -H "$MIRROR_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          cat >> ~/.ssh/config <<EOF
+          Host mirror
+            HostName $MIRROR_HOST
+            User git
+            IdentityFile ~/.ssh/id_mirror
+            StrictHostKeyChecking yes
+          EOF
+
       - name: Зеркалировать все refs
         env:
           MIRROR_REMOTE_URL: ${{ secrets.MIRROR_REMOTE_URL }}
         run: |
           set -euo pipefail
           if [ -z "${MIRROR_REMOTE_URL:-}" ]; then
-            echo "::warning title=Mirror пропущен::Секрет MIRROR_REMOTE_URL не задан."
-            echo "Добавьте его в Settings → Secrets → Actions. Bundle из соседнего job собран."
+            echo "::warning title=Mirror пропущен::Секрет MIRROR_REMOTE_URL не задан — зеркалирование не выполнено. Bundle из workflow Bundle собирается независимо."
             exit 0
           fi
-          git remote add mirror "$MIRROR_REMOTE_URL"
-          # --mirror переносит ВСЕ refs, включая теги: именно это и нужно для
-          # полного восстановления, а не только текущая ветка.
-          git push --mirror mirror
+          # Приводим ssh-форму к алиасу из config, чтобы подхватился ключ.
+          url="$MIRROR_REMOTE_URL"
+          if printf '%s' "$url" | grep -q '^git@'; then
+            host=$(printf '%s' "$url" | sed -E 's/^git@([^:]+):.*/\1/')
+            path=$(printf '%s' "$url" | sed -E 's/^git@[^:]+:(.*)$/\1/')
+            url="mirror:$path"
+            echo "использую SSH-алиас mirror -> $host:$path"
+          fi
+          git remote add mirror "$url"
+          # --mirror переносит ВСЕ refs (ветки, теги, примечания); --prune удаляет
+          # на зеркале то, что удалено у нас, иначе копия постепенно расходится.
+          git push --prune --mirror mirror
           echo "::notice title=Mirror выполнен::Все ветки и теги отправлены во второй remote."
