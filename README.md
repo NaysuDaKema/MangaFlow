@@ -21,6 +21,19 @@ Oracle Always Free за ~40 минут.
 одним подтверждением. После деплоя задайте переменную репозитория
 `MANGAFLOW_API_BASE_URL` — она зашивается в сборки клиентов.
 
+### Работающий экземпляр
+
+| Сервис | Адрес | Состояние |
+|---|---|---|
+| Backend API | <https://mangaflow-api.onrender.com> | живой, `/health` → 200 |
+| Воркер перевода | <https://mangaflow-translator-vk3t.onrender.com> | живой, `/health` → 200 |
+| Каталог | <https://mangaflow-api.onrender.com/api/v1/catalog> | 96 108 тайтлов из MangaDex |
+| Метрики | `/metrics` | закрыты токеном (`MANGAFLOW_METRICS_TOKEN`), снаружи 401 |
+
+Проверено вживую 24.12.2026: `database: ok`, `sandbox: available (wasm)`,
+`scheduler: running`, оба источника `healthy`. Оба сервиса на бесплатном тарифе,
+поэтому засыпают — первый запрос после простоя занимает до 50 секунд.
+
 **Self-hosted агрегатор манги, манхвы и маньхуа с автоматическим переводом на русский язык.**
 Кроссплатформенный клиент (Android · Windows · Linux · macOS) + собственный бэкенд + воркер
 перевода изображений.

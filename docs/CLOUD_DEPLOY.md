@@ -420,6 +420,48 @@ Sync перечитывает `render.yaml` и приводит к нему **р
 пересборку кода. Если менялся код, а не конфигурация, нужен
 *сервис → Manual Deploy → Deploy latest commit*.
 
+### 11.6 Render добавляет суффикс к внутреннему имени сервиса
+
+Внутреннее имя воркера оказалось `mangaflow-translator-vk3t`, а не
+`mangaflow-translator` (Render добавляет суффикс для уникальности). Именно поэтому
+адрес воркера задаётся через `fromService: property: hostport`, а не строкой —
+подстановка подхватила фактическое имя:
+
+```json
+"translator": {"configured": true, "url": "http://mangaflow-translator-vk3t:10000", "reachable": false}
+```
+
+### 11.7 `translator.reachable: false` при живом воркере — это норма
+
+В `/health` бэкенда воркер может показываться недоступным, хотя его публичный
+`/health` отвечает 200. Причина — бесплатный тариф: спящий инстанс поднимается до
+50 с, а `MANGAFLOW_TRANSLATOR_HEALTH_TIMEOUT` по умолчанию 3 с. Первый реальный
+запрос на перевод «разбудит» воркер и уложится в `MANGAFLOW_TRANSLATOR_TIMEOUT`
+(180 с). Если хотите, чтобы индикатор не мигал, поднимите health-таймаут до ~60 с —
+ценой того, что `/health` будет отвечать медленнее.
+
+### 11.8 Метрики в проде закрыты токеном
+
+Render генерирует `MANGAFLOW_METRICS_TOKEN` (`generateValue: true`), и `/metrics`
+отдаёт **401** без заголовка. Это правильное поведение: наружу метрики не должны
+уходить. Для доступа передайте `Authorization: Bearer <токен>` (значение смотрите
+в панели Render → сервис → Environment).
+
+## 12. Результат живого развёртывания (24.12.2026)
+
+| Что проверено | Результат |
+|---|---|
+| `GET /health` | 200, `status: ok`, `database: ok`, `api_version: 2` |
+| Плагинная песочница | `sandbox.available: true`, `runtime: wasm` |
+| Фоновый воркер | `scheduler.running: true`, интервал 60 мин |
+| `GET /api/v1/catalog` | 200, **96 108** тайтлов — источник MangaDex работает |
+| `GET /api/v1/sources` | `mangadex` и `localfolder` — `enabled=true, healthy=true` |
+| Воркер перевода `/health` | 200, golden-отчёт: 12 страниц, IoU 0.769 (реальный детектор), CER/BLEU `mock`, COMET `skipped` |
+| `GET /metrics` | 401 — закрыт токеном (ожидаемо) |
+
+Регион всех трёх ресурсов — **Frankfurt**. База `mangaflow-db`, PostgreSQL 16,
+бесплатный тариф, срок жизни до 23.01.2027.
+
 | # | Критерий | Как проверить | Ожидаемый результат |
 |---|---|---|---|
 | 1 | Тег `v*` → APK + Desktop в Releases | `git tag v1.0.0 && git push origin v1.0.0`, открыть Actions и Releases | 4 job'а зелёные, в релизе ≥6 файлов + `SHA256SUMS.txt` |
