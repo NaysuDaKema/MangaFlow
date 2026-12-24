@@ -277,7 +277,7 @@ git push origin v1.1.0
 
 | Что происходит | Как обходим |
 |---|---|
-| Первый запрос 10–30 с | Клиент поднимает connect-таймаут до 30 с, receive — до 45 с, показывает состояние **«Сервер просыпается»** вместо ошибки и шлёт `/health` при старте приложения, чтобы прогреть инстанс заранее |
+| Первый запрос **до 50 с** (Render пишет об этом прямо в панели: «will spin down with inactivity, which can delay requests by 50 seconds or more») | Клиент держит connect-таймаут 30 с и receive 60 с, показывает состояние **«Сервер просыпается»** вместо ошибки и шлёт `/health` при старте приложения, чтобы прогреть инстанс заранее. 60 с выбраны с запасом над 50 с — уменьшать нельзя |
 | Планировщик не тикает во сне | `scheduled-refresh.yml` будит сервис и вызывает `POST /updates/refresh` 4 раза в сутки |
 | Держать бодрым пингом каждые 10 мин | **Не делаем**: 4320 запусков/мес × минимум 1 минута = превышение лимита 2000 минут |
 
@@ -358,6 +358,67 @@ pg_restore --no-owner --clean --if-exists -d "$MANGAFLOW_DATABASE_URL" mangaflow
 ---
 
 ## 10. Чек-лист верификации
+
+---
+
+## 11. Грабли, проверенные на живом деплое
+
+Всё ниже ломало реальный деплой — с точными формулировками ошибок Render.
+
+### 11.1 Регион базы обязан совпадать с регионом сервисов
+
+`region` у базы **по умолчанию `oregon`**, даже если у сервисов указан `frankfurt`.
+Приватная сеть Render работает только внутри одного региона, поэтому внутреннее имя
+базы из другого региона не разрешается:
+
+```
+File "asyncpg/connect_utils.py", line 802, in _create_ssl_connection
+socket.gaierror: [Errno -2] Name or service not known
+2026-12-24T15:09:11+0000 ERROR   uvicorn.error: Application startup failed. Exiting.
+```
+
+**Всегда указывайте `region` и у `databases`, и у `services` — одно и то же значение.**
+Изменить регион после создания нельзя: базу придётся пересоздать.
+
+### 11.2 `DATABASE_URL` приходит без драйвера
+
+Render отдаёт `postgresql://user:pass@host/db`, а приложение асинхронное
+(`AsyncSession`). На голом `postgresql://` SQLAlchemy выбирает синхронный psycopg
+и падает ещё до старта:
+
+```
+ModuleNotFoundError: No module named 'psycopg'
+ERROR   uvicorn.error: Application startup failed. Exiting.
+```
+
+`Settings._normalise_database_url` приводит схему к `postgresql+asyncpg://` и
+переименовывает `sslmode` в `ssl` (asyncpg не понимает libpq-параметр). Тот же приём
+применён к адресу воркера перевода (`fromService: property: hostport` даёт
+`host:port` без схемы).
+
+### 11.3 `dockerBuildArgs` в спеке Blueprint не существует
+
+```
+Error:
+field dockerBuildArgs not found in type file.Service
+```
+
+Передавать build-arg'и из Blueprint нельзя. В `translator/Dockerfile`
+`ARG INSTALL_FULL=false` стоит по умолчанию, поэтому lite-режим получается сам,
+а поле из `render.yaml` надо просто убрать.
+
+### 11.4 Blueprint из публичного URL и авто-деплой
+
+Подключение репозитория по публичному URL (без Render GitHub App) не требует
+авторизации, но отключает PR Previews и Auto-Deploy. Авто-деплой при этом работает
+через `deploy-backend.yml` + deploy hook Render — добавьте его в секреты
+`RENDER_DEPLOY_HOOK_BACKEND`.
+
+### 11.5 `Manual sync` не пересобирает сервисы
+
+Sync перечитывает `render.yaml` и приводит к нему **ресурсы**, но не запускает
+пересборку кода. Если менялся код, а не конфигурация, нужен
+*сервис → Manual Deploy → Deploy latest commit*.
 
 | # | Критерий | Как проверить | Ожидаемый результат |
 |---|---|---|---|

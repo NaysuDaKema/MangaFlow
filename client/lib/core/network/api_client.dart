@@ -59,7 +59,7 @@ class ApiClient {
   }
 
   /// Timeouts are sized for the Render Free deployment target, which **sleeps
-  /// after 15 minutes of inactivity** and needs 10–30 seconds to answer the
+  /// after 15 minutes of inactivity** and needs up to 50 seconds to answer the
   /// first request after such a sleep.
   ///
   /// The proxy accepts the TCP connection immediately, so the waiting happens
@@ -113,7 +113,7 @@ class ApiClient {
   /// `true` when [kind] plus the request timing mean "the free instance is
   /// still waking up" rather than a genuine failure.
   ///
-  /// Render Free sleeps after 15 minutes idle and needs 10–30 s for the first
+  /// Render Free sleeps after 15 minutes idle and needs up to 50 s for the first
   /// answer. While it wakes, the proxy holds the connection open, so the
   /// failure arrives as a timeout or a connection error — never as an HTTP
   /// status. A 5xx (or any other status) means the instance answered and is
