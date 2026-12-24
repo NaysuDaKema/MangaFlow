@@ -76,7 +76,12 @@ class ApiClient {
   /// from turning into a user-visible error.
   static const Duration connectTimeout = Duration(seconds: 30);
   static const Duration sendTimeout = Duration(seconds: 60);
-  static const Duration receiveTimeout = Duration(seconds: 60);
+  // Render документирует подъём уснувшего бесплатного инстанса как «около
+  // минуты» (docs/free.md: "This process takes about one minute"), а панель
+  // Render пишет про «50 seconds or more». 60 с — ровно на границе, поэтому
+  // держим двукратный запас: иначе первый запрос после простоя превращается
+  // в ошибку, хотя сервер просто ещё не поднялся.
+  static const Duration receiveTimeout = Duration(seconds: 120);
 
   /// A transport failure that took at least this long is read as "the free
   /// instance is still waking up" rather than as a hard failure.
