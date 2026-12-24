@@ -15,11 +15,16 @@ class Endpoints {
   static const String catalog = '/catalog';
   static const String genres = '/genres';
 
-  static String title(String titleId) => '/title/${Uri.encodeComponent(titleId)}';
+  // Пути ОБЯЗАНЫ совпадать с docs/CONTRACTS.md §1.6 и с маршрутами FastAPI:
+  // `/titles/…` и `/chapters/…` — во МНОЖЕСТВЕННОМ числе. Ранее здесь было
+  // единственное число (`/title/`, `/chapter/`), и любой запрос карточки тайтла
+  // или главы получал 404 → в интерфейсе «Запрашиваемые данные не найдены».
+  // Регрессию стережёт tests/integration/test_client_endpoints.py.
+  static String title(String titleId) => '/titles/${Uri.encodeComponent(titleId)}';
 
-  static String titleChapters(String titleId) => '/title/${Uri.encodeComponent(titleId)}/chapters';
+  static String titleChapters(String titleId) => '/titles/${Uri.encodeComponent(titleId)}/chapters';
 
-  static String chapter(String chapterId) => '/chapter/${Uri.encodeComponent(chapterId)}';
+  static String chapter(String chapterId) => '/chapters/${Uri.encodeComponent(chapterId)}';
 
   static const String pages = '/pages';
 
@@ -27,7 +32,9 @@ class Endpoints {
   static const String translateBatch = '/translate/batch';
   static const String translateCache = '/translate/cache';
 
-  static String translateImage(String pageHash) => '/translate/image/${Uri.encodeComponent(pageHash)}';
+  /// `/translate/{page_hash}` — PNG перевода (CONTRACTS §1.6). Путь без
+  /// сегмента `image`: именно так объявлен маршрут на бэкенде.
+  static String translateImage(String pageHash) => '/translate/${Uri.encodeComponent(pageHash)}';
 
   static const String home = '/home';
   static const String settings = '/settings';

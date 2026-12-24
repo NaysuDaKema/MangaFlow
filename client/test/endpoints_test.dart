@@ -50,17 +50,17 @@ void main() {
 
   group('Endpoints — title and chapter builders', () {
     test('namespaced ids are percent-encoded', () {
-      expect(Endpoints.title('mangadex:1'), '/title/mangadex%3A1');
+      expect(Endpoints.title('mangadex:1'), '/titles/mangadex%3A1');
       expect(
         Endpoints.titleChapters('mangadex:1'),
-        '/title/mangadex%3A1/chapters',
+        '/titles/mangadex%3A1/chapters',
       );
-      expect(Endpoints.chapter('mangadex:1'), '/chapter/mangadex%3A1');
+      expect(Endpoints.chapter('mangadex:1'), '/chapters/mangadex%3A1');
     });
 
     test('translateImage', () {
-      expect(Endpoints.translateImage('h'), '/translate/image/h');
-      expect(Endpoints.translateImage('a/b'), '/translate/image/a%2Fb');
+      expect(Endpoints.translateImage('h'), '/translate/h');
+      expect(Endpoints.translateImage('a/b'), '/translate/a%2Fb');
     });
   });
 

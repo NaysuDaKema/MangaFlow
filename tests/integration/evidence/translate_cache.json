@@ -1,8 +1,8 @@
 {
-  "first_call_wall_ms": 276.03,
-  "first_call_reported_elapsed_ms": 140,
-  "second_call_wall_ms": 52.06,
-  "second_call_reported_elapsed_ms": 10,
+  "first_call_wall_ms": 304.39,
+  "first_call_reported_elapsed_ms": 159,
+  "second_call_wall_ms": 36.53,
+  "second_call_reported_elapsed_ms": 11,
   "cached": true,
   "cache_stats": {
     "entries": 1,

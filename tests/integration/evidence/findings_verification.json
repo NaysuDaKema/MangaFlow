@@ -34,7 +34,7 @@
     ],
     "journals": [
       {
-        "id": "mrg_89abcfa43a0c4a69",
+        "id": "mrg_6b7e60a47f544538",
         "method": "external_id",
         "canonical_title_id": "fakebeta:beta-1",
         "merged_title_ids": [
@@ -144,8 +144,8 @@
       "page_size": 24,
       "has_more": false
     },
-    "database_url": "sqlite+aiosqlite:///C:/Users/Zerge/OneDrive/Documents/deepseek-harness/default-workspace/mangaflow/pytest-of-Zerge/pytest-0/test_plugin_enable_makes_it_se0/app0.db",
-    "plugins_dir": "C:\\Users\\Zerge\\OneDrive\\Documents\\deepseek-harness\\default-workspace\\mangaflow\\pytest-of-Zerge\\pytest-0\\test_plugin_enable_makes_it_se0\\plugins0"
+    "database_url": "sqlite+aiosqlite:///C:/Users/Zerge/OneDrive/Documents/deepseek-harness/default-workspace/mangaflow/pytest-of-Zerge/pytest-2/test_plugin_enable_makes_it_se0/app0.db",
+    "plugins_dir": "C:\\Users\\Zerge\\OneDrive\\Documents\\deepseek-harness\\default-workspace\\mangaflow\\pytest-of-Zerge\\pytest-2\\test_plugin_enable_makes_it_se0\\plugins0"
   },
   "plugin_lifecycle_timings_ms": {
     "install": 9.2,
@@ -155,8 +155,8 @@
   },
   "F8_first_plugin_call_blocks_and_loses_the_audit_entry": {
     "first_catalog_status": 200,
-    "first_catalog_ms": 32522.4,
-    "repeat_catalog_ms": 7.9,
+    "first_catalog_ms": 32759.3,
+    "repeat_catalog_ms": 8.4,
     "audit_methods_after_first_call": [
       "health",
       "enable",
