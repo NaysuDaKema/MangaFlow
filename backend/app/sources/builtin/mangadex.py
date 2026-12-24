@@ -210,6 +210,30 @@ class MangaDexAdapter(SourceAdapter):
         return None
 
     @staticmethod
+    def _russian_title(attrs: dict[str, Any]) -> str | None:
+        """Русское название тайтла, если оно есть в данных MangaDex.
+
+        Язык указывается ЯВНО (``ru``), а не «любая кириллица»: в поле ``uk``
+        лежат украинские варианты («Бярсерк» вместо «Берсерк», «Людина-бензопила»
+        вместо «Человек-бензопила»), и показывать их русскому читателю нельзя.
+
+        Ищем сначала в ``title`` (там бывает ключ ``ru``), затем в ``altTitles``
+        — это список словарей вида ``[{"ru": "Поднятие уровня в одиночку"}, …]``.
+        """
+        title_map = attrs.get("title")
+        if isinstance(title_map, dict):
+            value = title_map.get("ru")
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+        for item in attrs.get("altTitles") or []:
+            if not isinstance(item, dict):
+                continue
+            value = item.get("ru")
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+        return None
+
+    @staticmethod
     def _relationship_id(data: dict[str, Any], rel_type: str) -> str | None:
         """Id of one relationship entry (``manga``, ``cover_art``, ...)."""
         for rel in data.get("relationships") or []:
@@ -302,10 +326,21 @@ class MangaDexAdapter(SourceAdapter):
             if isinstance(value, str) and value.strip()
         ]
         original_language = normalize_language(attrs.get("originalLanguage"))
+
+        # Русское название предпочитаем как основное: интерфейс приложения
+        # русскоязычный, а MangaDex хранит пользовательские переводы названий
+        # в altTitles. Оригинал при этом НЕ теряем — он уезжает в alt_titles,
+        # поэтому поиск по английскому/ромадзи продолжает работать.
+        primary_title = self._localized(attrs.get("title")) or native_id
+        russian_title = self._russian_title(attrs)
+        if russian_title and russian_title != primary_title:
+            alt_titles = [primary_title, *alt_titles]
+            primary_title = russian_title
+
         return RawTitle(
             source_id=self.id,
             native_id=native_id,
-            title=self._localized(attrs.get("title")) or native_id,
+            title=primary_title,
             alt_titles=unique_preserving_order(alt_titles),
             cover_url=(
                 f"{self.UPLOADS_BASE}/covers/{native_id}/{cover_file}.512.jpg"
