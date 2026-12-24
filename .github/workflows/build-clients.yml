@@ -122,8 +122,11 @@ jobs:
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-      # Скрипты сборки превращают это в --dart-define=MANGAFLOW_API_BASE_URL=...
-      MANGAFLOW_API_BASE_URL: ${{ env.API_BASE_URL }}
+      # MANGAFLOW_API_BASE_URL здесь НЕ переопределяем: workflow-level `env`
+      # с именем API_BASE_URL уже экспортируется во все шаги. Ссылаться на
+      # контекст `env` внутри `jobs.<id>.env` нельзя — это делает файл
+      # невалидным, и GitHub регистрирует workflow без имени и не запускает job'ы.
+      MANGAFLOW_API_BASE_URL: ${{ inputs.api_base_url || vars.MANGAFLOW_API_BASE_URL || 'https://mangaflow-api.onrender.com' }}
     steps:
       - uses: actions/checkout@v4
 
