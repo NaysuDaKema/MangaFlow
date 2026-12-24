@@ -95,6 +95,34 @@ class Settings(BaseSettings):
             return f"http://{value}"
         return value
 
+    @field_validator("database_url")
+    @classmethod
+    def _normalise_database_url(cls, value: str) -> str:
+        """Привести URL БД к драйверу, который реально установлен.
+
+        Render (и большинство PaaS) отдают ``DATABASE_URL`` вида
+        ``postgresql://user:pass@host/db`` — **без указания драйвера**.
+        Приложение асинхронное (``AsyncSession``), поэтому SQLAlchemy нужен
+        ``postgresql+asyncpg://``; на голом ``postgresql://`` он выбирает
+        синхронный psycopg и падает на старте:
+
+            ModuleNotFoundError: No module named 'psycopg'
+            ERROR uvicorn.error: Application startup failed. Exiting.
+
+        Заодно переименовываем ``sslmode`` в ``ssl``: asyncpg не понимает
+        libpq-параметр и падает на неизвестном аргументе connect().
+        """
+        value = (value or "").strip()
+        if not value:
+            return value
+        if value.startswith("postgres://"):
+            value = "postgresql" + value[len("postgres"):]
+        if value.startswith("postgresql://"):
+            value = "postgresql+asyncpg://" + value[len("postgresql://"):]
+        if value.startswith("postgresql+asyncpg"):
+            value = value.replace("sslmode=", "ssl=")
+        return value
+
     # --- caches ----------------------------------------------------------
     cache_dir: str = "./data/cache"
     cache_ttl_seconds: int = 86400
