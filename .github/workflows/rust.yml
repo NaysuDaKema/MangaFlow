@@ -7,18 +7,12 @@ name: Rust
 on:
   push:
     branches: [main, develop, 'feature/**', 'release/**', 'hotfix/**']
-    paths:
-      - 'rust/**'
-      - 'tests/parity_dedup.py'
-      - 'tests/integration/test_rust_schema.py'
-      - '.github/workflows/rust.yml'
   pull_request:
-    paths:
-      - 'rust/**'
-      - 'tests/parity_dedup.py'
-      - 'tests/integration/test_rust_schema.py'
-      - '.github/workflows/rust.yml'
   workflow_dispatch:
+  # Фильтр по путям СОЗНАТЕЛЬНО убран. С ним проверки clippy/test/deny/parity не
+  # создаются на PR без изменений в rust/**, а ruleset требует их как обязательные
+  # — такой PR навсегда повисает в «ожидании проверок». Лучше платить парой минут
+  # CI, чем получить неблокируемый через merge PR.
 
 permissions:
   contents: read
