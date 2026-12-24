@@ -109,7 +109,12 @@ jobs:
         include:
           - os: ubuntu-latest
             target: apk
-          - os: windows-latest
+          # НЕ windows-latest: этот образ уже несёт Visual Studio 2026 (v18),
+          # а Flutter 3.24 знает только генераторы VS 2019/2022 и падает с
+          #   CMake Error ... Generator Visual Studio 16 2019
+          #   could not find any instance of Visual Studio.
+          # Переменная CMAKE_GENERATOR здесь не помогает — Flutter передаёт -G сам.
+          - os: windows-2022
             target: windows
           - os: ubuntu-latest
             target: linux
@@ -194,11 +199,6 @@ jobs:
       - name: Сборка Windows + zip
         if: matrix.target == 'windows'
         shell: pwsh
-        env:
-          # Flutter 3.24 по умолчанию просит генератор «Visual Studio 16 2019»,
-          # а на windows-latest стоит VS 2022. Без этого CMake падает:
-          #   Generator Visual Studio 16 2019 could not find any instance of Visual Studio.
-          CMAKE_GENERATOR: "Visual Studio 17 2022"
         run: pwsh -File scripts/build_desktop.ps1 -Package
 
       - name: Публикация Windows-сборки
