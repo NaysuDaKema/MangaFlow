@@ -121,3 +121,7 @@ dist/
 # nginx.conf рендерится из шаблона bootstrap-vm.sh и содержит ваш домен
 deploy/nginx.conf
 deploy/.env
+
+# ── Rust (E2) ────────────────────────────────────────────────────────────────
+rust/target/
+

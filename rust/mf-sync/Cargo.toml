@@ -1,0 +1,10 @@
+[package]
+name = "mf-sync"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Синхронизация Android ↔ Desktop: ETag, LWW и окно конфликта 300 с"
+
+[dependencies]
+serde.workspace = true
+chrono.workspace = true

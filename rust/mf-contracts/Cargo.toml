@@ -1,0 +1,12 @@
+[package]
+name = "mf-contracts"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Типы API MangaFlow v2 — единый контракт бэкенда, воркеров и клиента"
+
+[dependencies]
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
