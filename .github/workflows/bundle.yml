@@ -62,7 +62,7 @@ jobs:
 
       - name: Приложить к релизу (только на теге)
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             *.bundle

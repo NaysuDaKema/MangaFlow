@@ -334,7 +334,7 @@ jobs:
           EOF
 
       - name: Публикация в GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: dist/**
           body_path: release-body.md
