@@ -100,8 +100,10 @@ services:
     region: frankfurt
     rootDir: translator
     dockerfilePath: ./Dockerfile
-    dockerBuildArgs:
-      INSTALL_FULL: "false"
+    # INSTALL_FULL не передаём: в translator/Dockerfile ARG INSTALL_FULL=false
+    # стоит по умолчанию, то есть lite-режим получается сам. Поля
+    # dockerBuildArgs в спеке Blueprint не существует (Render отвечает
+    # «field dockerBuildArgs not found in type file.Service»).
     healthCheckPath: /health
     autoDeployTrigger: commit
     branch: main
