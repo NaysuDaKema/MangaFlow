@@ -160,4 +160,54 @@ void main() {
       expect(error.toString().contains('boom'), isTrue);
     });
   });
+
+  // Render Free во время холодного старта отдаёт 503 со СВОЕЙ HTML-страницей
+  // загрузки. Раньше это классифицировалось как `server`, и пользователь видел
+  // «Ошибка на стороне сервера (503)» вместо «сервер просыпается» — именно так
+  // выглядел баг в читалке: страница главы не грузилась, хотя прокси изображений
+  // работал. Наш собственный 503 всегда приходит JSON-конвертом {"detail": …}.
+  group('Render spin-up 503 → warmingUp, собственный 503 → server', () {
+    const String renderLoadingPage = '<!DOCTYPE html><html><head>'
+        '<title>Application loading</title></head>'
+        '<body>This application is currently unavailable.</body></html>';
+
+    test('503 с HTML-страницей Render — это холодный старт, а не ошибка', () {
+      final ApiException error = ApiException.fromResponse(503, renderLoadingPage);
+      expect(error.kind, ApiErrorKind.warmingUp);
+      expect(error.statusCode, 503);
+      expect(error.isWarmingUp, isTrue);
+      expect(error.message, ApiException.warmingUpMessage);
+      expect(error.isRetryable, isTrue);
+    });
+
+    test('пустое/непонятное тело на 503 тоже считается холодным стартом', () {
+      expect(ApiException.fromResponse(503, null).kind, ApiErrorKind.warmingUp);
+      expect(ApiException.fromResponse(503, '').kind, ApiErrorKind.warmingUp);
+      expect(ApiException.fromResponse(503, '<html></html>').kind, ApiErrorKind.warmingUp);
+    });
+
+    test('503 с JSON-конвертом остаётся ошибкой сервера и показывает detail', () {
+      final ApiException error = ApiException.fromResponse(503, <String, dynamic>{
+        'detail': 'Источник mangadex временно недоступен.',
+      });
+      expect(error.kind, ApiErrorKind.server);
+      expect(error.statusCode, 503);
+      expect(error.isWarmingUp, isFalse);
+      expect(error.message.contains('503'), isTrue);
+      expect(error.message.contains('mangadex'), isTrue,
+          reason: 'detail обязан попадать в сообщение, иначе пользователь видит голый код');
+    });
+
+    test('остальные 5xx не затронуты', () {
+      expect(ApiException.fromResponse(500, '<html>oops</html>').kind, ApiErrorKind.server);
+      expect(ApiException.fromResponse(502, '<html>bad gateway</html>').kind, ApiErrorKind.server);
+    });
+
+    test('JSON-строка без разбора тоже распознаётся как наш конверт', () {
+      final ApiException error =
+          ApiException.fromResponse(503, '{"detail": "предохранитель разомкнут"}');
+      expect(error.kind, ApiErrorKind.server);
+      expect(error.detail, 'предохранитель разомкнут');
+    });
+  });
 }

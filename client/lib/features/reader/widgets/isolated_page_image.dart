@@ -46,6 +46,7 @@ class IsolatedPageImage extends ConsumerStatefulWidget {
     required this.fit,
     this.localPath,
     this.url,
+    this.fallbackUrl,
     this.decodeWidth = 1440,
     this.semanticLabel,
     this.onRetry,
@@ -59,6 +60,15 @@ class IsolatedPageImage extends ConsumerStatefulWidget {
 
   /// Network url (already absolute) for a page that is not downloaded.
   final String? url;
+
+  /// Ссылка на ОРИГИНАЛ страницы — используется, если [url] не загрузился.
+  ///
+  /// Переводчик живёт на бесплатном тарифе Render и засыпает, а
+  /// `/api/v1/translate/{page_hash}` в этот момент отвечает `503`
+  /// (`TranslatorUnavailableError`). Перевод — необязательная функция, поэтому
+  /// вместо фатальной ошибки показываем оригинал страницы и честно помечаем
+  /// подмену (см. [_fellBack]), а не оставляем читателя без картинки.
+  final String? fallbackUrl;
 
   final BoxFit fit;
 
@@ -79,6 +89,9 @@ class _IsolatedPageImageState extends ConsumerState<IsolatedPageImage> {
   bool _loading = true;
   String? _error;
 
+  /// Показан оригинал вместо перевода: картинка перевода не загрузилась.
+  bool _fellBack = false;
+
   /// Guards against an out-of-order resolve overwriting a newer one.
   int _generation = 0;
 
@@ -95,15 +108,23 @@ class _IsolatedPageImageState extends ConsumerState<IsolatedPageImage> {
         oldWidget.localPath != widget.localPath ||
         oldWidget.url != widget.url ||
         oldWidget.decodeWidth != widget.decodeWidth) {
+      _fellBack = false;
       unawaited(_resolve());
     }
   }
+
+  /// URL, который читаем сейчас: оригинал, если уже откатились.
+  String? get _effectiveUrl => _fellBack ? widget.fallbackUrl : widget.url;
+
+  /// Откат кладём в кэш отдельным ключом, иначе оригинал затёр бы перевод.
+  String get _effectiveCacheKey =>
+      _fellBack ? '${widget.cacheKey}|original' : widget.cacheKey;
 
   Future<void> _resolve() async {
     final generation = ++_generation;
     final cache = ref.read(pageImageCacheProvider);
 
-    final cached = cache.get(widget.cacheKey);
+    final cached = cache.get(_effectiveCacheKey);
     if (cached != null) {
       setState(() {
         _bytes = cached;
@@ -127,7 +148,7 @@ class _IsolatedPageImageState extends ConsumerState<IsolatedPageImage> {
       final processed =
           await decodeAndResizeInIsolate(raw, maxWidth: widget.decodeWidth);
       final bytes = processed ?? raw;
-      cache.put(widget.cacheKey, bytes);
+      cache.put(_effectiveCacheKey, bytes);
       if (!mounted || generation != _generation) return;
       setState(() {
         _bytes = bytes;
@@ -135,6 +156,16 @@ class _IsolatedPageImageState extends ConsumerState<IsolatedPageImage> {
       });
     } catch (error) {
       if (!mounted || generation != _generation) return;
+      // Перевод не отдался — один раз пробуем оригинал и только потом ругаемся.
+      final fallback = widget.fallbackUrl;
+      if (!_fellBack &&
+          fallback != null &&
+          fallback.isNotEmpty &&
+          fallback != widget.url) {
+        _fellBack = true;
+        await _resolve();
+        return;
+      }
       setState(() {
         _loading = false;
         _error = '$error';
@@ -148,7 +179,7 @@ class _IsolatedPageImageState extends ConsumerState<IsolatedPageImage> {
       final file = File(path);
       if (await file.exists()) return file.readAsBytes();
     }
-    final url = widget.url;
+    final url = _effectiveUrl;
     if (url == null || url.isEmpty) return null;
     final api = ref.read(apiClientProvider);
     return api.getBytes(api.absoluteUrl(url));
@@ -174,6 +205,35 @@ class _IsolatedPageImageState extends ConsumerState<IsolatedPageImage> {
       child = const Center(child: SkeletonBox(width: 240, height: 320));
     } else {
       child = _errorView(l10n);
+    }
+
+    if (_fellBack && bytes != null) {
+      // Подмена не должна быть молчаливой: читатель просил перевод, а видит
+      // оригинал, и обязан понимать почему.
+      child = Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          child,
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: IgnorePointer(
+              child: ColoredBox(
+                color: AppColors.bg.withOpacity(0.82),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: Text(
+                    l10n.readerTranslateFailed,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.danger, fontSize: 12),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
     }
 
     // The page number and chapter are announced together so TalkBack reads
@@ -236,6 +296,13 @@ class ReaderPageImage extends ConsumerWidget {
         ? null
         : ref.read(apiClientProvider).absoluteUrl(variant);
 
+    // Показываем перевод, но держим наготове оригинал: воркер перевода спит на
+    // бесплатном тарифе и отвечает 503, а страница обязана остаться читаемой.
+    final original = page.originalUrl;
+    final fallback = page.translated && page.hasTranslation && original != null
+        ? ref.read(apiClientProvider).absoluteUrl(original)
+        : null;
+
     if (url == null) {
       return ColoredBox(
         color: AppColors.bg,
@@ -252,6 +319,7 @@ class ReaderPageImage extends ConsumerWidget {
     return IsolatedPageImage(
       cacheKey: url,
       url: url,
+      fallbackUrl: fallback,
       fit: fit,
       decodeWidth: decodeWidth,
       semanticLabel: semanticLabel,

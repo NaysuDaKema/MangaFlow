@@ -78,13 +78,45 @@ class ApiException implements Exception {
 
   /// Maps a non-2xx HTTP status plus its (already decoded) body.
   factory ApiException.fromResponse(int statusCode, Object? body) {
+    final detail = _detailOf(body);
+
+    // Render Free отдаёт 503 со СВОЕЙ HTML-страницей загрузки, пока инстанс
+    // поднимается после сна (и со страницей «сервис недоступен», пока он
+    // остановлен). Это не ошибка сервера, а холодный старт: правильная реакция —
+    // показать «сервер просыпается» и повторить запрос, а не ErrorView.
+    //
+    // Признак надёжный: собственный 503 бэкенда всегда приходит JSON-конвертом
+    // `{"detail": …}` (см. app/core/errors.py), поэтому неразобранное в Map
+    // тело — это страница Render, а не наш ответ.
+    if (statusCode == 503 && !_isJsonEnvelope(body)) {
+      return ApiException(
+        ApiErrorKind.warmingUp,
+        warmingUpMessage,
+        statusCode: statusCode,
+        detail: detail,
+      );
+    }
+
     final kind = _kindOf(statusCode);
     return ApiException(
       kind,
-      _messageFor(kind, statusCode),
+      _messageFor(kind, statusCode, detail),
       statusCode: statusCode,
-      detail: _detailOf(body),
+      detail: detail,
     );
+  }
+
+  /// Тело — JSON-конверт нашего API (`{"detail": …}`), а не HTML/текст Render.
+  ///
+  /// Dio отдаёт HTML строкой, поэтому `Map` — это разобранный JSON, а строка,
+  /// начинающаяся с `{`, — ещё не разобранный, но всё же наш конверт.
+  static bool _isJsonEnvelope(Object? body) {
+    if (body is Map) return true;
+    if (body is String) {
+      final trimmed = body.trim();
+      return trimmed.startsWith('{') && trimmed.endsWith('}');
+    }
+    return false;
   }
 
   /// network | timeout | server | rateLimited.
@@ -118,7 +150,7 @@ class ApiException implements Exception {
     return ApiErrorKind.badResponse;
   }
 
-  static String _messageFor(ApiErrorKind kind, int statusCode) {
+  static String _messageFor(ApiErrorKind kind, int statusCode, [String? detail]) {
     switch (kind) {
       case ApiErrorKind.network:
         return 'Нет соединения с сервером.';
@@ -131,7 +163,12 @@ class ApiException implements Exception {
       case ApiErrorKind.rateLimited:
         return 'Слишком много запросов. Попробуйте позже.';
       case ApiErrorKind.server:
-        return 'Ошибка на стороне сервера ($statusCode).';
+        final base = 'Ошибка на стороне сервера ($statusCode).';
+        // Собственный 503 бэкенда (например, разомкнутый предохранитель
+        // источника) приходит с человекочитаемым `detail`. Без него
+        // пользователь видит голый код и не понимает, что произошло.
+        if (detail != null && detail.isNotEmpty) return '$base $detail';
+        return base;
       case ApiErrorKind.badResponse:
         return 'Сервер отклонил запрос ($statusCode).';
       case ApiErrorKind.cancelled:
