@@ -165,13 +165,13 @@ def _secret_hygiene(document: dict[str, Any], problems: list[str]) -> None:
 
 
 def check_release(document: dict[str, Any]) -> list[str]:
-    """Rules for ``.github/workflows/release.yml``."""
+    """Rules for ``.github/workflows/build-clients.yml``."""
     problems: list[str] = []
     on = triggers(document)
     push = on.get("push")
     tags = (push or {}).get("tags") if isinstance(push, dict) else None
     if not tags or "v*" not in tags:
-        problems.append("release.yml does not trigger on push tags 'v*'")
+        problems.append("build-clients.yml does not trigger on push tags 'v*'")
 
     text = _haystack(document)
     matrix_jobs = [
@@ -198,20 +198,20 @@ def check_release(document: dict[str, Any]) -> list[str]:
     for target, alternatives in REQUIRED_BUILD_STEPS.items():
         if not any(alternative in text for alternative in alternatives):
             problems.append(
-                f"release.yml has no build step for target {target!r} "
+                f"build-clients.yml has no build step for target {target!r} "
                 f"(expected one of {alternatives})"
             )
     for gate in ("flutter analyze", "flutter test", "pytest", "ruff check", "compileall -q worker"):
         if gate not in text:
-            problems.append(f"release.yml never runs the quality gate {gate!r}")
-    _analyze_gate_rule(document, "release.yml", problems)
+            problems.append(f"build-clients.yml never runs the quality gate {gate!r}")
+    _analyze_gate_rule(document, "build-clients.yml", problems)
     if "python -m worker.golden" not in text and "golden.yml" not in text:
-        problems.append("release.yml does not run the translation golden gate")
+        problems.append("build-clients.yml does not run the translation golden gate")
     for fragment in ("--appimage", "--dmg", "key.properties"):
         if fragment not in text:
-            problems.append(f"release.yml never mentions {fragment!r}")
+            problems.append(f"build-clients.yml never mentions {fragment!r}")
     if "debug" not in text:
-        problems.append("release.yml documents no debug-signing fallback for PR builds")
+        problems.append("build-clients.yml documents no debug-signing fallback for PR builds")
 
     uploads = [
         step
@@ -219,7 +219,7 @@ def check_release(document: dict[str, Any]) -> list[str]:
         if "upload-artifact" in str(step.get("uses", ""))
     ]
     if not uploads:
-        problems.append("release.yml never uploads a build artifact")
+        problems.append("build-clients.yml never uploads a build artifact")
     for step in uploads:
         settings = step.get("with") or {}
         if settings.get("if-no-files-found") != "error":
@@ -231,7 +231,7 @@ def check_release(document: dict[str, Any]) -> list[str]:
         token in text
         for token in ("softprops/action-gh-release", "gh release create", "action-gh-release")
     ):
-        problems.append("release.yml does not publish a GitHub Release")
+        problems.append("build-clients.yml does not publish a GitHub Release")
     _secret_hygiene(document, problems)
     return problems
 
@@ -279,7 +279,7 @@ def check_ci(document: dict[str, Any]) -> list[str]:
 def run_checks() -> dict[str, list[str]]:
     """Every rule, keyed by workflow file name."""
     checks = {
-        "release.yml": check_release,
+        "build-clients.yml": check_release,
         "golden.yml": check_golden,
         "ci.yml": check_ci,
     }

@@ -1,6 +1,6 @@
 name: Translation golden set
 
-# Реюз-воркфлоу: вызывается из ci.yml и release.yml (jobs.<id>.uses), а также
+# Реюз-воркфлоу: вызывается из ci.yml и build-clients.yml (jobs.<id>.uses), а также
 # запускается сам на PR, трогающих translator/**.
 on:
   pull_request:
@@ -9,7 +9,7 @@ on:
       - ".github/workflows/golden.yml"
   workflow_dispatch:
   workflow_call:
-    # Объявлены явно: реюз-воркфлоу вызывают ci.yml и release.yml (secrets: inherit).
+    # Объявлены явно: реюз-воркфлоу вызывают ci.yml и build-clients.yml (secrets: inherit).
     secrets:
       YANDEX_API_KEY:
         required: false

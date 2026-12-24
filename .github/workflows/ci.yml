@@ -110,7 +110,7 @@ jobs:
 
   # ─────────────────── golden-набор перевода ───────────────────
   # Единственная реализация golden-джобы: переиспользуемый воркфлоу golden.yml
-  # (он же запускается на PR в translator/** и вызывается из release.yml).
+  # (он же запускается на PR в translator/** и вызывается из build-clients.yml).
   translation-golden:
     name: Translation golden set
     uses: ./.github/workflows/golden.yml

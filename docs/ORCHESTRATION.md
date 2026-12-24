@@ -94,7 +94,7 @@ CBZ-экспортом, per-series настройками, isolate-декоди�
 skeleton/error/empty; ARB-ключи ru/en совпадают по составу.
 
 ### Фаза 4 — qa-agent
-*Вход:* результаты всех фаз. *Выход:* `tests/integration/**`, `.github/workflows/release.yml`,
+*Вход:* результаты всех фаз. *Выход:* `tests/integration/**`, `.github/workflows/build-clients.yml`,
 `docs/QA_REPORT.md`, обновлённый чек-лист.
 **Ворота G4 (финальные):** все 13 критериев приёмки подтверждены артефактом
 (лог, скриншот, отчёт теста или явный ручной шаг); отчёт о несоответствиях без
@@ -150,7 +150,7 @@ skeleton/error/empty; ARB-ключи ru/en совпадают по состав�
 | Файл | Триггер | Что делает |
 |---|---|---|
 | `.github/workflows/ci.yml` | push/PR | backend (ruff+pytest), translator (pytest), client (analyze+test+APK) |
-| `.github/workflows/release.yml` | тег `v*` | сборка APK split-per-abi, Desktop ×3, golden-тесты перевода, публикация артефактов в Release |
+| `.github/workflows/build-clients.yml` | тег `v*` | сборка APK split-per-abi, Desktop ×3, golden-тесты перевода, публикация артефактов в Release |
 | `.github/workflows/golden.yml` | PR в `translator/**` | golden-набор перевода + публикация diff-картинок как artifact |
 
 ### 5.2 Секреты (GitHub → Settings → Secrets and variables → Actions)

@@ -32,12 +32,12 @@ check_ci_workflows = pytest.importorskip(
 def test_workflow_rules_report_no_problems() -> None:
     """Every rule of `scripts/check_ci_workflows.py` passes for the shipped workflows."""
     results = check_ci_workflows.run_checks()
-    assert results == {"release.yml": [], "golden.yml": [], "ci.yml": []}, results
+    assert results == {"build-clients.yml": [], "golden.yml": [], "ci.yml": []}, results
 
 
 def test_release_covers_all_four_targets() -> None:
     """The release matrix builds APK, Windows, Linux+AppImage and macOS+dmg."""
-    document = check_ci_workflows.load_workflow("release.yml")
+    document = check_ci_workflows.load_workflow("build-clients.yml")
     problems = check_ci_workflows.check_release(document)
     assert problems == [], problems
     text = check_ci_workflows._haystack(document)
@@ -52,7 +52,7 @@ def test_documented_secrets_and_workflow_secrets_agree() -> None:
     )
     documented -= {"GITHUB_TOKEN"}  # provided automatically, documented separately
     referenced: set[str] = set()
-    for name in ("release.yml", "golden.yml", "ci.yml"):
+    for name in ("build-clients.yml", "golden.yml", "ci.yml"):
         document = check_ci_workflows.load_workflow(name)
         referenced |= set(
             check_ci_workflows._SECRET_REF.findall(
@@ -76,7 +76,7 @@ def test_documented_secrets_and_workflow_secrets_agree() -> None:
 
 def test_no_secret_is_interpolated_into_a_shell_command() -> None:
     """Secrets travel through `env:`/`with:`, never through a `run:` command line."""
-    for name in ("release.yml", "golden.yml", "ci.yml"):
+    for name in ("build-clients.yml", "golden.yml", "ci.yml"):
         document = check_ci_workflows.load_workflow(name)
         for job in document.get("jobs", {}).values():
             if not isinstance(job, dict):
@@ -93,7 +93,7 @@ def test_no_secret_is_interpolated_into_a_shell_command() -> None:
 
 def test_workflow_files_are_valid_yaml() -> None:
     """Each workflow parses and declares at least one job with steps."""
-    for name in ("release.yml", "golden.yml", "ci.yml"):
+    for name in ("build-clients.yml", "golden.yml", "ci.yml"):
         document: dict[str, Any] = check_ci_workflows.load_workflow(name)
         assert document.get("jobs"), name
         assert check_ci_workflows._steps(document), name
