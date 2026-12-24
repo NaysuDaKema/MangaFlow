@@ -32,7 +32,7 @@ jobs:
           # Нужна вся история: проверяем не только диф последнего пуша.
           fetch-depth: 0
       - name: Скан
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'true'
