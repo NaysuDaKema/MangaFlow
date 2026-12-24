@@ -15,6 +15,12 @@
 [`docs/CLOUD_DEPLOY.md`](docs/CLOUD_DEPLOY.md) — Render за ~15 минут или
 Oracle Always Free за ~40 минут.
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/NaysuDakema/MangaFlow)
+
+Кнопка выше разворачивает бэкенд, воркер перевода и PostgreSQL по `render.yaml`
+одним подтверждением. После деплоя задайте переменную репозитория
+`MANGAFLOW_API_BASE_URL` — она зашивается в сборки клиентов.
+
 **Self-hosted агрегатор манги, манхвы и маньхуа с автоматическим переводом на русский язык.**
 Кроссплатформенный клиент (Android · Windows · Linux · macOS) + собственный бэкенд + воркер
 перевода изображений.
