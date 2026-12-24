@@ -149,6 +149,24 @@ foreach ($c in $conflicts) {
     }
 }
 
+# `flutter create --org app.mangaflow --project-name mangaflow` кладёт MainActivity
+# в пакет `app.mangaflow.mangaflow`, а namespace приложения — `app.mangaflow.reader`.
+# Манифест объявляет активность как ".MainActivity", то есть относительно
+# namespace, поэтому в APK должен быть именно `app.mangaflow.reader.MainActivity`.
+# Без этой чистки приложение устанавливается, но НЕ запускается:
+#   ClassNotFoundException: app.mangaflow.reader.MainActivity
+$expectedPkg = 'app\mangaflow\reader'
+foreach ($lang in @('kotlin', 'java')) {
+    $langDir = Join-Path $clientDir "android\app\src\main\$lang"
+    if (-not (Test-Path $langDir)) { continue }
+    Get-ChildItem $langDir -Recurse -Filter 'MainActivity.*' -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.DirectoryName -notlike "*$expectedPkg*" } |
+        ForEach-Object {
+            Remove-Item -LiteralPath $_.FullName -Force
+            Write-Warn2 "удалён сгенерированный $($_.Name) вне пакета $expectedPkg (ломал запуск)"
+        }
+}
+
 # ── 5. Зависимости ───────────────────────────────────────────────────────────
 if ($SkipPubGet) {
     Write-Warn2 "SkipPubGet: пропускаю flutter pub get / gen-l10n"

@@ -115,6 +115,21 @@ do
   fi
 done
 
+# `flutter create --org app.mangaflow --project-name mangaflow` кладёт MainActivity
+# в пакет `app.mangaflow.mangaflow`, а namespace приложения — `app.mangaflow.reader`.
+# Манифест объявляет ".MainActivity" относительно namespace, поэтому в APK нужен
+# ровно `app.mangaflow.reader.MainActivity`; иначе приложение устанавливается, но
+# НЕ запускается: ClassNotFoundException: app.mangaflow.reader.MainActivity
+for lang in kotlin java; do
+  langdir="$CLIENT_DIR/android/app/src/main/$lang"
+  [ -d "$langdir" ] || continue
+  find "$langdir" -type f -name 'MainActivity.*' ! -path '*app/mangaflow/reader/*' -print0 |
+    while IFS= read -r -d '' f; do
+      rm -f "$f"
+      c_warn "удалён сгенерированный $(basename "$f") вне пакета app/mangaflow/reader (ломал запуск)"
+    done
+done
+
 # ── 5. Зависимости ───────────────────────────────────────────────────────────
 if [ "$SKIP_PUB_GET" -eq 1 ]; then
   c_warn "--skip-pub-get: пропускаю flutter pub get / gen-l10n"
