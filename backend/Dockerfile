@@ -8,7 +8,7 @@
 #
 #   docker build -t mangaflow-backend ./backend
 #   docker run --rm -p 8000:8000 --env-file backend/.env mangaflow-backend
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
